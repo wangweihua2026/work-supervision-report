@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生产工作督导报告 · 填报审核系统</title>
+<style>
+  :root{--primary:#1f5eff;--primary-d:#1646c4;--bg:#f4f6fb;--card:#fff;--ink:#1f2733;--mut:#6b7688;--line:#e3e8f0;--ok:#1a9b62;--okbg:#e8f7f0;--wait:#c8811a;--waitbg:#fdf3e2;--back:#d0453b;--backbg:#fdeceb;--draft:#7a8494;--draftbg:#eef1f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
+  img{max-width:100%;height:auto}
+  .top{background:linear-gradient(135deg,#1f5eff,#3a7bff);color:#fff;padding:22px 28px 0}
+  .top h1{margin:0 0 4px;font-size:21px;font-weight:600}
+  .top p{margin:0 0 16px;opacity:.85;font-size:13px}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tab{background:transparent;border:0;color:rgba(255,255,255,.8);padding:10px 18px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0}
+  .tab.active{background:var(--bg);color:var(--primary-d);font-weight:600}
+  .tab:hover{color:#fff}
+  .tab.active:hover{color:var(--primary-d)}
+  .wrap{max-width:1180px;margin:22px auto;padding:0 20px}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .bar .sp{flex:1}
+  .btn{background:var(--primary);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
+  .btn:hover{background:var(--primary-d)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+  .btn.gray{background:#eef1f6;color:var(--ink)}
+  .btn.sm{padding:6px 11px;font-size:13px}
+  .btn.danger{background:var(--back)}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+  textarea{width:100%;resize:vertical;min-height:64px}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(31,94,255,.25);border-color:var(--primary)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .stat{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .stat .n{font-size:26px;font-weight:600;color:var(--primary-d)}
+  .stat .l{color:var(--mut);font-size:13px;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f7f9fc;font-weight:600;white-space:nowrap}
+  td .mini{color:var(--mut);font-size:12px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+  .p-draft{background:var(--draftbg);color:var(--draft)}
+  .p-wait{background:var(--waitbg);color:var(--wait)}
+  .p-ok{background:var(--okbg);color:var(--ok)}
+  .p-back{background:var(--backbg);color:var(--back)}
+  .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .empty{text-align:center;color:var(--mut);padding:48px 20px;background:#fff;border:1px dashed var(--line);border-radius:12px}
+  .loading{text-align:center;color:var(--mut);padding:48px}
+  .sec-title{font-size:15px;font-weight:600;margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--primary)}
+  .meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .fld label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+  .fld input,.fld select{width:100%}
+  .rowtbl td{padding:5px 6px}
+  .rowtbl input,.rowtbl select,.rowtbl textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
+  .rowtbl .del{background:var(--backbg);color:var(--back);border:0;border-radius:6px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+  .addrow{border:1px dashed var(--primary);color:var(--primary);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;margin-top:8px;font-size:13px}
+  .note{background:#fff9e8;border:1px solid #f5e2a8;color:#8a6a12;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+  .modal-mask{display:none;position:fixed;inset:0;background:rgba(20,28,40,.45);z-index:50;align-items:center;justify-content:center;padding:20px}
+  .modal-mask.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 14px;font-size:17px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+  .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);background:#1f2733;color:#fff;padding:11px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .rpt-head{text-align:center;margin-bottom:18px}
+  .rpt-head h2{margin:0 0 6px;font-size:22px}
+  .rpt-head .sub{color:var(--mut);font-size:13px}
+  .badge-lock{background:var(--okbg);color:var(--ok);border-radius:6px;padding:2px 8px;font-size:12px;margin-left:8px}
+  .reason{background:var(--backbg);color:var(--back);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+  @media(max-width:720px){.meta-grid{grid-template-columns:1fr}.top{padding:18px 16px 0}.wrap{padding:0 12px}.stat{min-width:calc(50% - 6px)}table{font-size:12px}}
+  @media print{
+    .top,.bar,.tabs,.addrow,.del,.row-actions,.note,.btn{display:none!important}
+    body{background:#fff}.wrap{max-width:none;margin:0;padding:0}.card{border:0;padding:0}
+    .rpt-head h2{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>生产工作督导报告 · 填报审核系统</h1>
+  <p>主管按期填报 → 提交锁定 → 最后审核 → 例会汇报</p>
+  <div class="tabs">
+    <button class="tab" data-view="fill">填报端 · 生产主管</button>
+    <button class="tab" data-view="review">审核端（管理）</button>
+    <button class="tab" data-view="present">汇报端（例会）</button>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <div class="loading" data-sp-bindable="database" data-sp-database-id="db:reports">正在加载填报数据…</div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <h3 id="modalTitle">提示</h3>
+    <div id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn gray" id="btnCancel">取消</button>
+      <button class="btn" id="btnOk">确定</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const db = window.__SMART_PAGE__ && window.__SMART_PAGE__.database;
+  const app = document.getElementById('app');
+  if(!db){ app.innerHTML = sanitizeHTML('<div class="empty">当前环境未开放数据服务，无法加载填报系统。</div>'); return; }
+
+  const DATABASE_ID = 'db:reports';
+  function q(DATABASE_ID,cursor){return db.query({databaseId:DATABASE_ID,pageSize:200,startCursor:cursor});}
+  function schema(DATABASE_ID){return db.getSchema({databaseId:DATABASE_ID});}
+  function addRec(DATABASE_ID,properties){return db.addRecord({databaseId:DATABASE_ID,properties:properties});}
+  function updRec(DATABASE_ID,recordId,properties){return db.updateRecord({databaseId:DATABASE_ID,recordId:recordId,properties:properties});}
+  function delRec(DATABASE_ID,recordId){return db.deleteRecord({databaseId:DATABASE_ID,recordId:recordId});}
+
+  const SECTIONS = [
+    {key:'decisions',title:'一、上阶段会议决议完成情况',cols:[{n:'序号',t:'number'},{n:'决议事项',t:'text'},{n:'完成时间',t:'text'},{n:'责任人',t:'text'},{n:'督导',t:'text'},{n:'跟踪结果',t:'text'}]},
+    {key:'alerts',title:'二、个人考核指标未达成/异常通报',cols:[{n:'姓名',t:'text'},{n:'期间',t:'text'},{n:'问题描述',t:'textarea'}]},
+    {key:'checks',title:'三、车间日常工作督导检查一览',cols:[{n:'人员',t:'text'},{n:'星期',t:'text'},{n:'日期',t:'text'},{n:'检查事项',t:'text'}]},
+    {key:'issues',title:'四、本阶段发现的问题',cols:[{n:'问题名称',t:'text'},{n:'问题描述',t:'textarea'},{n:'原因分析',t:'textarea'},{n:'改善措施',t:'textarea'}]},
+    {key:'tasks',title:'五、下阶段重点工作执行任务',cols:[{n:'序号',t:'number'},{n:'任务内容',t:'textarea'},{n:'责任人',t:'text'},{n:'状态',t:'select',opts:['未开始','进行中','已完成']}]},
+    {key:'notices',title:'六、排名与乐捐通报',cols:[{n:'类型',t:'select',opts:['优秀管理者排名','乐捐通报','其他']},{n:'内容',t:'textarea'}]}
+  ];
+  const META_FIELDS=['标题','期次','公司','督导','日期'];
+  const STATUS={ '草稿':'p-draft','已提交':'p-wait','已通过':'p-ok','已打回':'p-back' };
+
+  let ALL=[];
+  let view='review';
+  let editId=null;
+  let draft={};
+
+  function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function sanitizeHTML(s){return s;}
+  function val(row,name){const v=row[name];if(v==null)return '';if(typeof v==='object'){if(v.text!=null)return v.text;if(v.select!=null)return v.select;if(v.number!=null)return String(v.number);return '';}return String(v);}
+  function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show');},2000);}
+  function uid(){return 'r'+Date.now()+Math.floor(Math.random()*1000);}
+  function now(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+
+  function draftKey(id){return 'report_flow_draft_'+id;}
+  function saveDraft(id,content){try{localStorage.setItem(draftKey(id),JSON.stringify(content));}catch(e){}}
+  function loadDraft(id){try{const raw=localStorage.getItem(draftKey(id));return raw?JSON.parse(raw):null;}catch(e){return null;}}
+  function clearDraft(id){try{localStorage.removeItem(draftKey(id));}catch(e){}}
+
+  function pageAll(cursor,acc,guard){
+    guard=guard||0;acc=acc||[];
+    return new Promise(function(resolve,reject){
+      if(guard>100){resolve(acc);return;}
+      q(DATABASE_ID,cursor).then(function(r){
+        acc=acc.concat(r.results||[]);
+        const next=r.nextCursor;
+        if(r.hasMore&&next&&next!==cursor&&(r.results||[]).length){pageAll(next,acc,guard+1).then(resolve,reject);}
+        else{resolve(acc);}
+      }).catch(reject);
+    });
+  }
+  function loadAll(){return pageAll(null,[],0).then(function(rows){ALL=rows.map(normalize);}).catch(function(e){throw e;});}
+
+  function normalize(row){
+    let content={};
+    try{content=JSON.parse(val(row,'报告内容')||'{}');}catch(e){content={};}
+    content.meta=content.meta||{};content.sections=content.sections||{};
+    SECTIONS.forEach(function(s){if(!Array.isArray(content.sections[s.key]))content.sections[s.key]=[];});
+    return {
+      id:row._id||row.id||row.recordId||'',
+      期次:val(row,'期次'),部门:val(row,'部门'),填报人:val(row,'填报人'),
+      状态:val(row,'状态')||'草稿',提交时间:val(row,'提交时间'),审核意见:val(row,'审核意见'),
+      打回原因:val(row,'打回原因'),审核时间:val(row,'审核时间'),创建时间:val(row,'创建时间'),
+      content:content
+    };
+  }
+  function toProps(r){
+    return {
+      '期次':{text:r.期次},'部门':{text:r.部门},'填报人':{text:r.填报人},
+      '状态':{select:r.状态},'提交时间':{text:r.提交时间},'审核意见':{text:r.审核意见},
+      '打回原因':{text:r.打回原因},'审核时间':{text:r.审核时间},'创建时间':{text:r.创建时间},
+      '报告内容':{text:JSON.stringify(r.content)}
+    };
+  }
+  function persist(r){
+    if(r.id)return updRec(DATABASE_ID,r.id,toProps(r)).then(function(){return r.id;});
+    return addRec(DATABASE_ID,toProps(r)).then(function(res){r.id=(res&&res.id)||uid();return r.id;});
+  }
+
+  function blankContent(){
+    const meta={'标题':'生产工作督导报告','期次':'','公司':'浙江耐思特无纺布有限公司','督导':'','日期':''};
+    const sections={};SECTIONS.forEach(function(s){sections[s.key]=[];});
+    return {meta:meta,sections:sections};
+  }
+  function statusPill(s){return '<span class="pill '+(STATUS[s]||'p-draft')+'">'+escapeHtml(s)+'</span>';}
+
+  function parseHash(){
+    const h=(location.hash||'').replace(/^#/,'');
+    const p={};h.split('&').forEach(function(kv){if(!kv)return;const i=kv.indexOf('=');if(i>0)p[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1));});
+    return p;
+  }
+  function setView(v){
+    view=v;
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.getAttribute('data-view')===v);});
+    render();
+  }
+
+  function render(){
+    if(view==='fill')renderFill();
+    else if(view==='review')renderReview();
+    else renderPresent();
+  }
+
+  function statsBar(){
+    const c={草稿:0,已提交:0,已通过:0,已打回:0};ALL.forEach(function(r){if(c[r.状态]!=null)c[r.状态]++;});
+    return '<div class="stats">'+
+      '<div class="stat"><div class="n">'+ALL.length+'</div><div class="l">填报单总数</div></div>'+
+      '<div class="stat"><div class="n" style="color:var(--wait)">'+c['已提交']+'</div><div class="l">待我审核</div></div>'+
+      '<div class="stat"><div class="n" style="color:var(--ok)">'+c['已通过']+'</div><div class="l">已通过</div></div>'+
+      '<div class="stat"><div class="n" style="color:var(--back)">'+c['已打回']+'</div><div class="l">已打回待重填</div></div>'+
+      '</div>';
+  }
+
+  function reportTable(rows,opts){
+    opts=opts||{};
+    if(!rows.length)return '<div class="empty">暂无填报单</div>';
+    let h='<table><thead><tr><th>期次</th><th>填报人</th><th>状态</th><th>提交时间</th><th>'+(opts.actHead||'操作')+'</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      h+='<tr><td>'+escapeHtml(r.期次||'—')+'</td><td>'+escapeHtml(r.填报人||'—')+'</td>'+
+         '<td>'+statusPill(r.状态)+(r.打回原因?'<div class="mini" style="color:var(--back)">已打回</div>':'')+'</td>'+
+         '<td>'+escapeHtml(r.提交时间||'—')+'</td><td><div class="row-actions">';
+      if(opts.actions) h+=opts.actions(r);
+      h+='</div></td></tr>';
+    });
+    return h+'</tbody></table>';
+  }
+
+  function renderFill(){
+    let h='<div class="note">填报端：生产主管按模板收集填写完整报告，提交后锁定。同一期次只建一份填报单，如需修改需管理端打回。</div>';
+    h+='<div class="bar"><div class="sp"></div><button class="btn" id="newReportBtn">＋ 新建填报单</button></div>';
+    const sorted=ALL.slice().sort(function(a,b){return (b.创建时间||'').localeCompare(a.创建时间||'');});
+    h+='<div class="card"><div class="sec-title">全部填报单</div>'+
+       reportTable(sorted,{actions:function(r){
+         let a='<button class="btn sm ghost" data-act="view" data-id="'+r.id+'">查看</button>';
+         if(r.状态==='草稿'||r.状态==='已打回'){
+           a+='<button class="btn sm" data-act="edit" data-id="'+r.id+'">'+(r.状态==='已打回'?'重新填写':'继续填写')+'</button>';
+           a+='<button class="btn sm" data-act="submit" data-id="'+r.id+'">提交</button>';
+           a+='<button class="btn sm gray" data-act="del" data-id="'+r.id+'">删除</button>';
+         }
+         return a;
+       }})+'</div>';
+    app.innerHTML=sanitizeHTML(h);
+    app.querySelectorAll('[data-act]').forEach(function(b){
+      b.onclick=function(){
+        const id=b.getAttribute('data-id'),a=b.getAttribute('data-act');
+        const r=ALL.find(function(x){return x.id===id;});
+        if(!r)return;
+        if(a==='view')openPresent(id);
+        else if(a==='edit')openEditor(id);
+        else if(a==='submit')submitReport(r);
+        else if(a==='del')confirmModal('删除填报单','确定删除「'+r.期次+'」这条填报单吗？此操作不可恢复。',function(){
+          delRec(DATABASE_ID,r.id).then(function(){ALL=ALL.filter(function(x){return x.id!==r.id;});clearDraft(r.id);toast('已删除');render();}).catch(function(e){toast('删除失败：'+e.message);});
+        });
+      };
+    });
+    document.getElementById('newReportBtn').onclick=function(){createReport();};
+  }
+  function createReport(){
+    const r={id:'',期次:'',部门:'',填报人:'',状态:'草稿',提交时间:'',审核意见:'',打回原因:'',审核时间:'',创建时间:now(),content:blankContent()};
+    openEditor(null,r);
+  }
+
+  function openEditor(id,createObj){
+    editId=id||null;
+    let r=id?ALL.find(function(x){return x.id===id;}):createObj;
+    if(!r)return;
+    const cached=loadDraft(id||'new_report');
+    draft=JSON.parse(JSON.stringify({期次:r.期次,填报人:r.填报人,content:r.content}));
+    if(cached&&cached.content){draft=cached;}
+    renderEditor(r);
+  }
+  function renderEditor(r){
+    const locked=(r.状态==='已提交'||r.状态==='已通过');
+    let h='<div class="bar"><button class="btn gray" id="backBtn">‹ 返回列表</button><div class="sp"></div>'+
+      (locked?'<span class="badge-lock">已锁定 · '+escapeHtml(r.状态)+'</span>':'<button class="btn ghost" id="draftBtn">保存草稿</button> <button class="btn" id="editorSubmitBtn">提交审核</button>')+
+      '</div>';
+    if(r.状态==='已打回'&&r.打回原因)h+='<div class="reason"><b>审核打回原因：</b>'+escapeHtml(r.打回原因)+'</div>';
+    h+='<div class="card"><div class="sec-title">填报信息</div><div class="meta-grid">'+
+      '<div class="fld"><label>期次</label><input data-meta="期次" value="'+escapeHtml(draft.期次||r.期次)+'"'+(locked?' disabled':'')+' placeholder="如 2026年12月第一期（12.1-12.20）"></div>'+
+      '<div class="fld"><label>填报人</label><input data-meta="填报人" value="'+escapeHtml(draft.填报人||r.填报人)+'"'+(locked?' disabled':'')+' placeholder="主管姓名"></div>'+
+      '<div class="fld"><label>状态</label><input value="'+escapeHtml(r.状态)+'" disabled></div>'+
+      '</div></div>';
+    h+='<div class="card"><div class="sec-title">报告抬头信息</div><div class="meta-grid">';
+    META_FIELDS.forEach(function(f){
+      h+='<div class="fld"><label>'+escapeHtml(f)+'</label><input data-cmeta="'+escapeHtml(f)+'" value="'+escapeHtml((draft.content.meta[f])||'')+'"'+(locked?' disabled':'')+'></div>';
+    });
+    h+='</div></div>';
+
+    SECTIONS.forEach(function(s){
+      h+='<div class="card"><div class="sec-title">'+escapeHtml(s.title)+'</div>';
+      h+='<table class="rowtbl" data-sec="'+s.key+'"><thead><tr>';
+      s.cols.forEach(function(c){h+='<th>'+escapeHtml(c.n)+'</th>';});
+      h+='<th style="width:56px">操作</th></tr></thead><tbody></tbody></table>';
+      if(!locked)h+='<button class="addrow" data-add="'+s.key+'">＋ 添加一行</button>';
+      h+='</div>';
+    });
+    app.innerHTML=sanitizeHTML(h);
+    SECTIONS.forEach(function(s){fillRows(s,locked);});
+    document.getElementById('backBtn').onclick=function(){render();};
+    app.querySelectorAll('[data-meta]').forEach(function(el){el.oninput=function(){draft[el.getAttribute('data-meta')]=el.value;autosave();};});
+    app.querySelectorAll('[data-cmeta]').forEach(function(el){el.oninput=function(){draft.content.meta[el.getAttribute('data-cmeta')]=el.value;autosave();};});
+    app.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){const k=b.getAttribute('data-add');const s=SECTIONS.find(function(x){return x.key===k;});draft.content.sections[k].push(blankRow(s));fillRows(s,false);autosave();};});
+    const db2=document.getElementById('draftBtn');
+    if(db2)db2.onclick=function(){syncRows();commitDraft(r);toast('草稿已保存');render();};
+    const sb=document.getElementById('editorSubmitBtn');
+    if(sb)sb.onclick=function(){syncRows();submitReport(r,true);};
+  }
+  function blankRow(s){const o={};s.cols.forEach(function(c){o[c.n]='';});return o;}
+  function fillRows(s,locked){
+    const tbl=app.querySelector('[data-sec="'+s.key+'"]');
+    if(!tbl)return;
+    const tbody=tbl.querySelector('tbody');tbody.innerHTML='';
+    const rows=draft.content.sections[s.key];
+    if(!rows.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=s.cols.length+1;td.style.color='var(--mut)';td.textContent='暂无记录'+(locked?'':'，点击下方添加');tr.appendChild(td);tbody.appendChild(tr);return;}
+    rows.forEach(function(row,idx){
+      const tr=document.createElement('tr');
+      s.cols.forEach(function(c){
+        const td=document.createElement('td');
+        let el;
+        if(c.t==='textarea'){el=document.createElement('textarea');}
+        else if(c.t==='select'){el=document.createElement('select');[''].concat(c.opts||[]).forEach(function(o){const op=document.createElement('option');op.value=o;op.textContent=o||'—';if(o===row[c.n])op.selected=true;el.appendChild(op);});}
+        else{el=document.createElement('input');el.type=c.t==='number'?'number':'text';}
+        el.value=row[c.n]==null?'':row[c.n];
+        if(locked)el.disabled=true;
+        el.oninput=el.onchange=function(){row[c.n]=el.value;autosave();};
+        td.appendChild(el);tr.appendChild(td);
+      });
+      const td=document.createElement('td');
+      if(!locked){const del=document.createElement('button');del.className='del';del.textContent='删';del.onclick=function(){draft.content.sections[s.key].splice(idx,1);fillRows(s,false);autosave();};td.appendChild(del);}
+      tr.appendChild(td);tbody.appendChild(tr);
+    });
+  }
+  function syncRows(){}
+  function autosave(){saveDraft(editId||'new_report',draft);}
+  function commitDraft(r){
+    r.期次=draft.期次;r.填报人=draft.填报人;r.content=draft.content;
+  }
+  function submitReport(r,fromEditor){
+    const d=fromEditor?draft:null;
+    const doIt=function(){
+      if(d){r.期次=d.期次;r.填报人=d.填报人;r.content=d.content;}
+      if(!r.期次){toast('请填写期次');if(fromEditor)renderEditor(r);return;}
+      r.状态='已提交';r.提交时间=now();r.审核意见='';r.打回原因='';r.审核时间='';
+      persist(r).then(function(){
+        const idx=ALL.findIndex(function(x){return x.id===r.id;});if(idx>=0)ALL[idx]=r;else ALL.push(r);
+        clearDraft(r.id);clearDraft('new_report');toast('已提交，等待审核');render();
+      }).catch(function(e){toast('提交失败：'+e.message);});
+    };
+    if(fromEditor)doIt();
+    else confirmModal('提交审核','确认提交「'+(r.期次||'未命名期次')+'」？提交后内容将锁定，不可再修改。',doIt);
+  }
+
+  function renderReview(){
+    let h=statsBar();
+    h+='<div class="bar"><label>筛选状态：</label><select id="fStatus"><option value="">全部</option><option>已提交</option><option>已通过</option><option>已打回</option><option>草稿</option></select>'+
+       '<div class="sp"></div><button class="btn ghost" id="refreshBtn">刷新</button></div>';
+    h+='<div class="card"><div class="sec-title">全部填报单</div><div id="reviewList"></div></div>';
+    app.innerHTML=sanitizeHTML(h);
+    function draw(){
+      const fs=document.getElementById('fStatus').value;
+      const rows=ALL.filter(function(r){return (!fs||r.状态===fs);});
+      document.getElementById('reviewList').innerHTML=sanitizeHTML(reportTable(rows,{actions:function(r){
+        let a='<button class="btn sm ghost" data-act="view" data-id="'+r.id+'">查看</button>';
+        if(r.状态==='已提交')a+='<button class="btn sm" data-act="pass" data-id="'+r.id+'">通过</button><button class="btn sm danger" data-act="reject" data-id="'+r.id+'">打回</button>';
+        else if(r.状态==='已通过')a+='<button class="btn sm gray" data-act="unpass" data-id="'+r.id+'">撤销通过</button>';
+        return a;
+      }}));
+      document.querySelectorAll('#reviewList [data-act]').forEach(function(b){
+        b.onclick=function(){const id=b.getAttribute('data-id'),a=b.getAttribute('data-act');const r=ALL.find(function(x){return x.id===id;});if(!r)return;
+          if(a==='view')openPresent(id);
+          else if(a==='pass'){r.状态='已通过';r.审核意见='审核通过';r.审核时间=now();persist(r).then(function(){ALL[ALL.indexOf(r)]=r;toast('已通过');render();}).catch(function(e){toast('失败：'+e.message);});}
+          else if(a==='unpass'){r.状态='已提交';r.审核意见='';r.审核时间='';persist(r).then(function(){toast('已撤销通过，回到待审核');render();}).catch(function(e){toast('失败：'+e.message);});}
+          else if(a==='reject')promptModal('打回重填','请填写打回原因（主管据此修改后重新提交）：',function(reason){
+            if(!reason){toast('请填写原因');return false;}
+            r.状态='已打回';r.打回原因=reason;r.审核时间=now();r.审核意见='';
+            persist(r).then(function(){toast('已打回');render();}).catch(function(e){toast('失败：'+e.message);});return true;
+          });
+        };
+      });
+    }
+    document.getElementById('fStatus').onchange=draw;
+    document.getElementById('refreshBtn').onclick=function(){loadAll().then(function(){toast('已刷新');render();}).catch(function(e){toast('刷新失败：'+e.message);});};
+    draw();
+  }
+
+  function renderPresent(){
+    const passed=ALL.filter(function(r){return r.状态==='已通过';});
+    let h='<div class="bar"><label>选择汇报报告：</label><select id="presentSel"><option value="">— 请选择已通过的报告 —</option>';
+    passed.forEach(function(r){h+='<option value="'+r.id+'">'+escapeHtml(r.期次||'未命名')+'</option>';});
+    h+='</select><div class="sp"></div><button class="btn ghost" id="printBtn">打印 / 导出PDF</button></div><div id="presentBody"></div>';
+    app.innerHTML=sanitizeHTML(h);
+    const sel=document.getElementById('presentSel');
+    sel.onchange=function(){const r=ALL.find(function(x){return x.id===sel.value;});document.getElementById('presentBody').innerHTML=sanitizeHTML(r?reportHTML(r):'<div class="empty">请选择一份报告</div>');};
+    document.getElementById('printBtn').onclick=function(){window.print();};
+    if(passed.length){sel.value=passed[0].id;document.getElementById('presentBody').innerHTML=sanitizeHTML(reportHTML(passed[0]));}
+    else document.getElementById('presentBody').innerHTML='<div class="empty">暂无已通过的报告，审核通过后即可在此汇报展示</div>';
+  }
+  function openPresent(id){const r=ALL.find(function(x){return x.id===id;});if(!r)return;view='present';document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.getAttribute('data-view')==='present');});renderPresent();const sel=document.getElementById('presentSel');if(sel){sel.value=id;sel.onchange();}}
+
+  function reportHTML(r){
+    const c=r.content,m=c.meta||{};
+    let h='<div class="card"><div class="rpt-head"><h2>'+escapeHtml(m.标题||'生产工作督导报告')+'</h2>'+
+      '<div class="sub">'+escapeHtml(m.期次||r.期次)+'　|　'+escapeHtml(m.公司||'')+'　|　'+escapeHtml(m.日期||'')+'</div>'+
+      '<div class="sub">填报人：'+escapeHtml(r.填报人)+'　督导：'+escapeHtml(m.督导||'')+'</div></div>';
+    SECTIONS.forEach(function(s){
+      h+='<div class="sec-title">'+escapeHtml(s.title)+'</div>';
+      const rows=c.sections[s.key]||[];
+      if(!rows.length){h+='<div class="mini" style="color:var(--mut);padding:6px 0">（无记录）</div>';return;}
+      h+='<table><thead><tr>'+s.cols.map(function(col){return '<th>'+escapeHtml(col.n)+'</th>';}).join('')+'</tr></thead><tbody>';
+      rows.forEach(function(row){
+        h+='<tr>'+s.cols.map(function(col){
+          let txt=row[col.n]==null?'':String(row[col.n]);
+          return '<td>'+escapeHtml(txt)+'</td>';
+        }).join('')+'</tr>';
+      });
+      h+='</tbody></table>';
+    });
+    h+='<div style="margin-top:20px;display:flex;justify-content:space-between;color:var(--mut);font-size:13px"><span>督导：'+escapeHtml(m.督导||'')+'</span><span>审核：'+escapeHtml(r.审核意见||'')+'</span><span>'+escapeHtml(r.审核时间||'')+'</span></div>';
+    return h+'</div>';
+  }
+
+  function confirmModal(title,msg,onOk){
+    openModal(title,'<p>'+escapeHtml(msg)+'</p>',function(){onOk();return true;});
+  }
+  function promptModal(title,msg,onOk){
+    openModal(title,'<p>'+escapeHtml(msg)+'</p><textarea id="modalInput" placeholder="请输入…"></textarea>',function(){
+      const v=document.getElementById('modalInput').value.trim();return onOk(v);
+    });
+  }
+  function openModal(title,body,onOk){
+    document.getElementById('modalTitle').textContent=title;
+    document.getElementById('modalBody').innerHTML=sanitizeHTML(body);
+    document.getElementById('modalMask').classList.add('show');
+    document.getElementById('btnCancel').onclick=function(){document.getElementById('modalMask').classList.remove('show');};
+    document.getElementById('btnOk').onclick=function(){const keep=onOk();if(keep!==false)document.getElementById('modalMask').classList.remove('show');};
+  }
+
+  document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){setView(t.getAttribute('data-view'));};});
+  window.addEventListener('hashchange',function(){const p=parseHash();if(p.view){view=p.view;setView(view);}});
+
+  const init=parseHash();
+  if(init.view==='fill'){view='fill';}
+  loadAll().then(function(){setView(view);}).catch(function(e){
+    app.innerHTML=sanitizeHTML('<div class="empty">数据加载失败：'+escapeHtml(e.message)+'</div>');
+  });
+})();
+</script>
+</body>
+</html>
