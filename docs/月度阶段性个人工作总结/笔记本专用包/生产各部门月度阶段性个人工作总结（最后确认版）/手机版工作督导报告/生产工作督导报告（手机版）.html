@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>生产工作督导报告 · 手机填报</title>
+<style>
+:root{
+  --bg:#f2f5f9; --card:#fff; --line:#e3e9f2; --ink:#1f2d40; --muted:#6b7b90;
+  --brand:#1d4ed8; --brand2:#2563eb; --brand-soft:#e8f0ff;
+  --ok-bg:#e6f4ea; --ok-ink:#006100; --bad-bg:#fde8e8; --bad-ink:#9c0006;
+  --warn:#b45309; --warn-bg:#fff7e6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding-bottom:104px}
+.hero{background:linear-gradient(135deg,#163a8a,#2563eb);color:#fff;padding:20px 16px 18px;position:relative}
+.hero .kicker{font-size:12px;opacity:.85;letter-spacing:.5px}
+.hero h1{font-size:19px;margin:6px 0 10px;font-weight:700;line-height:1.35}
+.hero .who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hero .name{font-size:22px;font-weight:800;background:rgba(255,255,255,.16);padding:4px 12px;border-radius:10px}
+.hero .tag{font-size:12px;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:99px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorebar{display:flex;gap:8px;margin-top:14px}
+.sb{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 6px;text-align:center}
+.sb b{display:block;font-size:20px;line-height:1.25}
+.sb span{font-size:11px;opacity:.85}
+.online{display:flex;align-items:center;gap:9px;margin-top:12px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none}
+.online .obadge{flex:0 0 auto;font-size:11px;font-weight:800;background:#fff;color:#1d4ed8;border-radius:7px;padding:3px 7px}
+.online .otext{min-width:0;line-height:1.35}
+.online .otext b{display:block;font-size:13px;font-weight:700}
+.online .otext span{display:block;font-size:10.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 12px 0;padding:14px;box-shadow:0 1px 3px rgba(20,40,80,.04)}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:0 0 10px;padding-left:10px;border-left:4px solid var(--brand)}
+.sec-title small{font-weight:400;color:var(--muted);font-size:12px}
+.hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{min-width:0}
+.f.full{grid-column:1/-1}
+.f label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;border:1px solid #cfd8e6;border-radius:10px;padding:10px 11px;font-size:16px;background:#fff;color:var(--ink);outline:none;appearance:none;-webkit-appearance:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.f textarea{min-height:70px;resize:vertical;line-height:1.5}
+.f select{background-image:linear-gradient(45deg,transparent 50%,#8a97ab 50%),linear-gradient(135deg,#8a97ab 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+.savehint{font-size:11px;color:var(--muted);margin-top:10px}
+.linkbtn{border:0;background:none;color:var(--brand);font-size:13px;font-weight:700;padding:4px 0;text-decoration:underline;cursor:pointer}
+.rrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:#fbfcfe}
+.rrow:last-of-type{margin-bottom:10px}
+.rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rno{width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.rname{flex:1;font-weight:700;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdel{border:1px solid #f3c9c4;background:#fff5f4;color:#c0392b;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.rrow .f{margin-bottom:8px}
+.rrow .f:last-child{margin-bottom:0}
+.wd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:700}
+.addbtn{display:block;width:100%;border:1px dashed #9db8ea;border-radius:11px;background:#f4f8ff;color:var(--brand);font-size:14px;font-weight:700;padding:11px 10px;cursor:pointer}
+.addbtn:active{background:#e6f0ff}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0 4px}
+.notice{font-size:12px;color:var(--warn);background:var(--warn-bg);border:1px solid #ffe0a3;border-radius:10px;padding:9px 11px;margin:12px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:9px 12px;z-index:99;box-shadow:0 -2px 12px rgba(20,40,80,.08)}
+.bar-in{max-width:616px;margin:0 auto;display:flex;gap:8px}
+.btn{border:0;border-radius:11px;padding:12px 10px;font-size:15px;font-weight:700;min-height:46px;cursor:pointer;flex:1;background:#e9eef7;color:var(--ink)}
+.btn.main{background:var(--brand);color:#fff;flex:1.5}
+.btn:active{opacity:.82}
+.btn.sm{flex:0 0 auto;padding:0 12px;font-size:13px;background:#f1f5f9;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:rgba(20,32,52,.92);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:200;max-width:90%;text-align:center;display:none}
+.modal{position:fixed;inset:0;background:rgba(15,25,45,.55);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:560px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal-box h3{margin:0 0 8px;font-size:16px}
+.modal-box .mtip{font-size:12px;color:var(--muted);margin:0 0 10px}
+.modal-box textarea{width:100%;height:55vh;border:1px solid #cfd8e6;border-radius:10px;padding:10px;font-size:14px;line-height:1.5;background:#fbfcfe;color:var(--ink)}
+.modal-box .mbar{display:flex;gap:8px;margin-top:10px}
+.auditstate{margin-top:10px;display:inline-block;font-size:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);border-radius:9px;padding:5px 10px;color:#fff}
+.auditstate b{font-weight:800}
+.auditstate.ok{background:#14532d;border-color:#22c55e}
+.auditstate.back{background:#7f1d1d;border-color:#f87171}
+.auditstate.need{background:#78350f;border-color:#fbbf24}
+@media (max-width:360px){.mgrid{grid-template-columns:1fr}.hero h1{font-size:17px}.bar-in{gap:5px}.btn{font-size:13px;padding:10px 6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">生产工作督导报告 · 手机填报（生产主管收集填写）</div>
+    <h1 id="hTitle">生产工作督导报告</h1>
+    <div class="who">
+      <span class="name" id="hSup">瞿计永</span>
+      <span class="tag">督导</span>
+      <span class="tag" id="hPeriod"></span>
+    </div>
+    <div class="scorebar">
+      <div class="sb"><b id="sbDec">0</b><span>决议事项</span></div>
+      <div class="sb"><b id="sbAlert">0</b><span>考核异常</span></div>
+      <div class="sb"><b id="sbIssue">0</b><span>发现问题</span></div>
+      <div class="sb"><b id="sbTask">0</b><span>下阶段任务</span></div>
+    </div>
+    <div class="auditstate" id="auditState">审核结论：<b id="auditStateText">未审核</b></div>
+    <a class="online" id="onlineLink" href="https://production-supervision-report.app.workbuddy.host/?sharecode=IRAIKYYYGG" target="_blank" rel="noopener">
+      <span class="obadge">在线填报版</span>
+      <span class="otext"><b>点此打开在线链接（可转发微信填报）</b><span>production-supervision-report.app.workbuddy.host</span></span>
+    </a>
+  </div>
+
+  <div class="card">
+    <h2 class="sec-title">报告信息 <small>标题、期次、督导、日期</small></h2>
+    <div class="mgrid">
+      <div class="f full"><label>报告标题</label><input id="mTitle" data-meta="title" type="text" placeholder="生产工作督导报告"></div>
+      <div class="f full"><label>期次</label><input id="mPeriod" data-meta="period" type="text" placeholder="如：2026年12月第二期（12月21日---12月31日）"></div>
+      <div class="f"><label>督导</label><input id="mSup" data-meta="supervisor" type="text" list="nameList" placeholder="督导姓名"></div>
+      <div class="f"><label>填报人（生产主管）</label><input id="mFiller" data-meta="filler" type="text" list="nameList" placeholder="填报人"></div>
+      <div class="f"><label>报告日期</label><input id="mDate" data-meta="date" type="date"></div>
+      <div class="f"><label>公司</label><input id="mCompany" data-meta="company" type="text" placeholder="公司名称"></div>
+    </div>
+    <div class="savehint" id="saveHint">内容自动保存在本机</div>
+    <button class="linkbtn" id="btnBlank" type="button">＋ 新建空白一期（清空全部内容）</button>
+  </div>
+
+  <div id="secs"></div>
+
+  <div class="card" id="auditCard">
+    <h2 class="sec-title">七、审核栏 <small>审核人填写</small></h2>
+    <p class="hint">填报人无需填写；审核人核对报告内容后选择审核结论、签名并填写日期。</p>
+    <div class="mgrid">
+      <div class="f"><label>审核结论</label>
+        <select id="mAuditResult" data-meta="auditResult">
+          <option value="">未审核</option>
+          <option value="通过">通过</option>
+          <option value="退回">退回</option>
+          <option value="需补充说明">需补充说明</option>
+        </select>
+      </div>
+      <div class="f"><label>审核日期</label><input id="mAuditDate" data-meta="auditDate" type="date"></div>
+      <div class="f full"><label>审核人签字</label><input id="mAuditBy" data-meta="auditBy" type="text" list="nameList" placeholder="审核人姓名"></div>
+      <div class="f full"><label>审核意见（选填）</label><input id="mAuditNote" data-meta="auditNote" type="text" placeholder="如：内容核对无误 / 退回补充检查记录"></div>
+    </div>
+  </div>
+
+  <div class="notice">微信转发使用：点开本页逐项填写 → 点底部「复制上报内容」→ 回到微信聊天框长按粘贴发送即可。草稿自动存在本手机浏览器里，换手机或清理微信缓存会丢失，填完请及时上报。<br><button class="linkbtn" id="btnViewText" type="button">查看上报文字（可长按全选复制）</button></div>
+</div>
+
+<datalist id="nameList">
+  <option value="瞿计永"></option><option value="文旭旭"></option><option value="程子勇"></option><option value="赵保慧"></option><option value="陈廷涛"></option>
+</datalist>
+
+<div class="bar"><div class="bar-in">
+  <button class="btn sm" id="btnReset" type="button">重置</button>
+  <button class="btn" id="btnSave" type="button">保存草稿</button>
+  <button class="btn main" id="btnCopy" type="button">复制上报内容</button>
+  <button class="btn" id="btnExport" type="button">导出数据</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="rptModal"><div class="modal-box">
+  <h3>上报内容</h3>
+  <p class="mtip">若微信无法自动复制，可长按下方文字框全选复制，再粘贴到微信发送给审核人。</p>
+  <textarea id="rptText" readonly></textarea>
+  <div class="mbar">
+    <button class="btn main" id="btnModalCopy" type="button">再试一次复制</button>
+    <button class="btn" id="btnModalClose" type="button">关闭</button>
+  </div>
+</div></div>
+
+<script>
+var CFG = {"meta":{"title":"生产工作督导报告","period":"2026年12月第一期（12月1日---12月20日）","company":"浙江耐思特无纺布有限公司","supervisor":"瞿计永","filler":"瞿计永","date":"2026-12-20"},"sections":{"decisions":[{"序号":1,"决议事项":"压花、印刷、分切、门幅预留按已规定统一标准执行。否则按损失金额对应《品质考核或赔偿》处理","完成时间":"持续","责任人":"大班长","督导":"瞿计永","跟踪结果":"本阶段已执行并持续落地"},{"序号":2,"决议事项":"分切机调刀与首件、须由班长或大班长二次确认。否则按本期《生产工作督导报告》改善措施执行。","完成时间":"持续","责任人":"大班长","督导":"瞿计永","跟踪结果":"此阶段已改善、需要强化。如8号机门幅仍然切错"},{"序号":3,"决议事项":"特殊要求的订单、产品首件“打印标签”须有机长操作、同时交班长或大班长二次确认。","完成时间":"持续","责任人":"大班长","督导":"瞿计永","跟踪结果":"虽有改善效果、但督导与执行力度稍有欠缺"}],"alerts":[{"姓名":"赵保慧","期间":"12.1-12.20","问题描述":"品质控制力度欠缺、因布面色差导致客户退货1.01吨。"},{"姓名":"陈廷涛","期间":"12.1-12.20","问题描述":"交接班事项督导力度不够、重点凸显在色母与样布交班的落实。"},{"姓名":"文旭旭","期间":"12.1-12.20","问题描述":"对新人跟进与技术指导欠缺、导致在配色时、将50g错配成500g。"},{"姓名":"程子勇","期间":"12.1-12.20","问题描述":"审单责任缺失、门幅切错、作业安全督导不力、致使人员轻伤。"}],"checks":[{"人员":"文旭旭","星期":"星期六","日期":"12.19","检查事项":"边料回炉"},{"人员":"程子勇","星期":"星期五","日期":"12.18","检查事项":"区域卫生"},{"人员":"赵保慧","星期":"星期六","日期":"12.5","检查事项":"边料回炉"},{"人员":"陈廷涛","星期":"星期日","日期":"12.6","检查事项":"边料回炉"}],"issues":[{"问题名称":"1号机色母配错","问题描述":"12.14日1号机生产灰色订单，色母配比是5kg比20g绿色，发现颜色不够绿，班长便重新配5kg：50g，结果颜色下来特别绿并完全盖住了灰色。","原因分析":"班长配色称重时，误将称显示的0.5kg(500g）当成是50g。实际50g、称上显示的数字是0.05kg才正确。","改善措施":"添加配色时、有很多只需配几十克，要搞清楚称上显示的0.1kg就是100g，10g是0.01kg，稍有马虎就会容易搞错，配色务必关注此环节并包括称上数字的读取。"}],"tasks":[{"序号":1,"任务内容":"跟进每批填充来料使用状况、发现异常及时反馈并协调解决；","责任人":"","状态":"未开始"},{"序号":2,"任务内容":"重点巡查生产安全隐患，包括“人、机、料、法、环”的异常纠错并整改；","责任人":"","状态":"未开始"},{"序号":3,"任务内容":"督导并检查产品直径数据的收集、工作对接、并配合生产系统的完善；","责任人":"","状态":"未开始"},{"序号":4,"任务内容":"持续跟进并监督12月1日《会议决议事项》的落地。","责任人":"","状态":"未开始"}],"notices":[{"类型":"优秀管理者排名","内容":"12月优秀管理者、单次排名：并列第一：文旭旭、程子勇；第二名：陈廷涛；第三名：赵保慧；"},{"类型":"乐捐通报","内容":"本阶段乐捐通报：文旭旭乐捐100元；杨四贵乐捐50元；曹运涛乐捐20元；品质乐捐：高云祥586元、保慧244元"}]}};
+var KEY = "sup_report_mobile_v1";
+var D = null;
+
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e) { saved = null; }
+  D = (saved && saved.meta && saved.sections) ? saved : JSON.parse(JSON.stringify(CFG));
+  var secs = ["decisions","alerts","checks","issues","tasks","notices"];
+  D.meta = D.meta || {};
+  D.sections = D.sections || {};
+  for (var i=0;i<secs.length;i++){ if(!Array.isArray(D.sections[secs[i]])) D.sections[secs[i]] = []; }
+})();
+
+var SCHEMA = [
+  {key:"decisions", num:"一", title:"上阶段会议决议完成情况", sub:"会议决议事项 / 完成时间 / 责任人 / 督导 / 跟踪结果", add:"新增决议事项",
+   fields:[
+     {k:"决议事项", l:"决议事项", t:"textarea", ph:"如：压花、印刷、分切、门幅预留按已规定统一标准执行…"},
+     {k:"完成时间", l:"完成时间", t:"text", ph:"如：持续 / 12月31日"},
+     {k:"责任人", l:"责任人", t:"text", ph:"如：大班长"},
+     {k:"督导", l:"督导", t:"text", ph:"如：瞿计永"},
+     {k:"跟踪结果", l:"跟踪结果", t:"textarea", ph:"如：本阶段已执行并持续落地"}
+   ]},
+  {key:"alerts", num:"二", title:"个人考核指标未达成 / 异常通报", sub:"按责任人逐条列出本阶段异常", add:"新增异常通报", seq:"letter",
+   fields:[
+     {k:"姓名", l:"姓名", t:"text", ph:"责任人姓名", list:"nameList"},
+     {k:"期间", l:"期间", t:"text", ph:"如：12.1-12.20"},
+     {k:"问题描述", l:"问题描述", t:"textarea", ph:"异常情况 / 未达成指标说明"}
+   ]},
+  {key:"checks", num:"三", title:"车间日常工作督导检查一览", sub:"日常检查记录，星期按日期自动识别", add:"新增检查记录",
+   fields:[
+     {k:"人员", l:"人员", t:"text", ph:"检查人", list:"nameList"},
+     {k:"日期", l:"日期", t:"text", ph:"如：12.19", wd:true},
+     {k:"检查事项", l:"检查事项", t:"text", ph:"如：边料回炉 / 区域卫生"}
+   ]},
+  {key:"issues", num:"四", title:"本阶段检查中发现的问题", sub:"问题名称 / 描述 / 原因分析 / 改善措施", add:"新增问题点",
+   fields:[
+     {k:"问题名称", l:"问题名称", t:"text", ph:"如：1号机色母配错"},
+     {k:"问题描述", l:"问题描述", t:"textarea", ph:"问题发生的时间、经过与现象"},
+     {k:"原因分析", l:"原因分析", t:"textarea", ph:"原因分析"},
+     {k:"改善措施", l:"改善措施", t:"textarea", ph:"改善措施"}
+   ]},
+  {key:"tasks", num:"五", title:"下阶段重点工作执行任务", sub:"任务内容 / 责任人 / 状态", add:"新增任务",
+   fields:[
+     {k:"任务内容", l:"任务内容", t:"textarea", ph:"下阶段重点工作任务"},
+     {k:"责任人", l:"责任人", t:"text", ph:"责任人（可空）"},
+     {k:"状态", l:"状态", t:"select", opts:["未开始","进行中","已完成"]}
+   ]},
+  {key:"notices", num:"六", title:"排名与乐捐通报", sub:"优秀管理者排名 / 乐捐通报 / 其他", add:"新增通报",
+   fields:[
+     {k:"类型", l:"类型", t:"select", opts:["优秀管理者排名","乐捐通报","其他"]},
+     {k:"内容", l:"内容", t:"textarea", ph:"通报内容"}
+   ]}
+];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._tm); t._tm=setTimeout(function(){t.style.display="none";},2600); }
+function pad2(n){ return (n<10?"0":"")+n; }
+function humanDate(s){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||""); return m ? (m[1]+"年"+parseInt(m[2],10)+"月"+parseInt(m[3],10)+"日") : (s||""); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function nowStr(){ var d=new Date(); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+function yearOfPeriod(){ var m=String((D.meta&&D.meta.period)||"").match(/(20\d{2})/); return m ? parseInt(m[1],10) : (new Date()).getFullYear(); }
+function weekdayOf(ds){
+  var m=String(ds||"").match(/(\d{1,2})\s*[.\-\/月]\s*(\d{1,2})/);
+  if(!m) return "";
+  var dt=new Date(yearOfPeriod(), parseInt(m[1],10)-1, parseInt(m[2],10));
+  if(isNaN(dt.getTime())) return "";
+  return "星期"+"日一二三四五六".charAt(dt.getDay());
+}
+
+function fieldHTML(s, f, row, i){
+  var val = row[f.k] == null ? "" : row[f.k];
+  var attrs = ' data-sec="'+s.key+'" data-idx="'+i+'" data-key="'+f.k+'"';
+  var h = '<div class="f"><label>'+esc(f.l);
+  if (f.wd) { var w = weekdayOf(val); h += '<span class="wd" id="wd-'+i+'">'+(w||"星期未识别")+'</span>'; }
+  h += '</label>';
+  if (f.t === "textarea") {
+    h += '<textarea'+attrs+' rows="2" placeholder="'+esc(f.ph||"")+'">'+esc(val)+'</textarea>';
+  } else if (f.t === "select") {
+    h += '<select'+attrs+'>';
+    for (var k=0;k<f.opts.length;k++){ h += '<option value="'+esc(f.opts[k])+'"'+(val===f.opts[k]?" selected":"")+'>'+esc(f.opts[k])+'</option>'; }
+    h += '</select>';
+  } else {
+    h += '<input type="text"'+attrs+' value="'+esc(val)+'" placeholder="'+esc(f.ph||"")+'"'+(f.list?' list="'+f.list+'"':"")+'>';
+  }
+  return h + '</div>';
+}
+
+function sectionHTML(s){
+  var rows = D.sections[s.key] || [];
+  var h = '<div class="card" id="sec-'+s.key+'"><h2 class="sec-title">'+s.num+'、'+esc(s.title)+' <small id="cnt-'+s.key+'">'+rows.length+' 条</small></h2>'
+        + '<p class="hint">'+esc(s.sub)+'</p>';
+  if (!rows.length) h += '<div class="empty">暂无记录，点下方按钮添加</div>';
+  for (var i=0;i<rows.length;i++){
+    var r = rows[i];
+    var seq = s.seq === "letter" ? String.fromCharCode(65+i) : (i+1);
+    h += '<div class="rrow"><div class="rhead"><span class="rno">'+seq+'</span><span class="rname">'+esc(r[s.fields[0].k]||("第 "+(i+1)+" 条"))+'</span>'
+       + '<button type="button" class="rdel" onclick="delRow(\''+s.key+'\','+i+')">删除</button></div>';
+    for (var f=0;f<s.fields.length;f++){ h += fieldHTML(s, s.fields[f], r, i); }
+    h += '</div>';
+  }
+  h += '<button type="button" class="addbtn" onclick="addRow(\''+s.key+'\')">＋ '+esc(s.add)+'</button></div>';
+  return h;
+}
+
+function renderAll(){
+  var h = "";
+  for (var i=0;i<SCHEMA.length;i++) h += sectionHTML(SCHEMA[i]);
+  $("secs").innerHTML = h;
+  fillMeta();
+  updateHero();
+}
+
+function fillMeta(){
+  var m = D.meta;
+  $("mTitle").value = m.title || "";
+  $("mPeriod").value = m.period || "";
+  $("mSup").value = m.supervisor || "";
+  $("mFiller").value = m.filler || "";
+  $("mDate").value = m.date || "";
+  $("mCompany").value = m.company || "";
+  $("mAuditResult").value = m.auditResult || "";
+  $("mAuditBy").value = m.auditBy || "";
+  $("mAuditDate").value = m.auditDate || "";
+  $("mAuditNote").value = m.auditNote || "";
+}
+
+function updateHero(){
+  var m = D.meta;
+  $("hTitle").textContent = m.title || "生产工作督导报告";
+  $("hSup").textContent = m.supervisor || "督导";
+  $("hPeriod").textContent = m.period || "期次待填";
+  $("sbDec").textContent = (D.sections.decisions||[]).length;
+  $("sbAlert").textContent = (D.sections.alerts||[]).length;
+  $("sbIssue").textContent = (D.sections.issues||[]).length;
+  $("sbTask").textContent = (D.sections.tasks||[]).length;
+  for (var i=0;i<SCHEMA.length;i++){
+    var s = SCHEMA[i], e = $("cnt-"+s.key);
+    if (e) e.textContent = (D.sections[s.key]||[]).length + " 条";
+  }
+  var ar = m.auditResult || "未审核";
+  var ae = $("auditStateText"), ab = $("auditState");
+  if (ae) ae.textContent = ar;
+  if (ab) ab.className = "auditstate" + (ar==="通过"?" ok":(ar==="退回"?" back":(ar==="需补充说明"?" need":"")));
+}
+
+var saveTimer = null;
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(function(){ saveLocal(); }, 350); }
+function saveLocal(silent){
+  try {
+    localStorage.setItem(KEY, JSON.stringify(D));
+    var t = new Date();
+    $("saveHint").textContent = "已自动保存到本机 " + pad2(t.getHours()) + ":" + pad2(t.getMinutes());
+    if (!silent) toast("草稿已保存在本机");
+  } catch(e) {
+    $("saveHint").textContent = "本机存储不可用，请及时复制上报";
+    if (!silent) toast("本机存储不可用，请及时复制上报");
+  }
+}
+
+function onField(e){
+  var el = e.target;
+  if (!el || !el.dataset) return;
+  if (el.dataset.meta){
+    D.meta[el.dataset.meta] = el.value;
+    updateHero();
+  } else if (el.dataset.sec){
+    var arr = D.sections[el.dataset.sec];
+    var i = parseInt(el.dataset.idx, 10);
+    if (arr && arr[i]) {
+      arr[i][el.dataset.key] = el.value;
+      if (el.dataset.sec === "checks" && el.dataset.key === "日期") {
+        var w = weekdayOf(el.value), we = $("wd-" + i);
+        if (we) we.textContent = w || "星期未识别";
+      }
+      if (el.dataset.sec === "alerts" && el.dataset.key === "姓名") {
+        var head = el.closest ? el.closest(".rrow") : null;
+        if (head) { var rn = head.querySelector(".rname"); if (rn) rn.textContent = el.value || ("第 " + (i+1) + " 条"); }
+      }
+      if (el.dataset.sec === "issues" && el.dataset.key === "问题名称") {
+        var head2 = el.closest ? el.closest(".rrow") : null;
+        if (head2) { var rn2 = head2.querySelector(".rname"); if (rn2) rn2.textContent = el.value || ("第 " + (i+1) + " 条"); }
+      }
+    }
+  }
+  scheduleSave();
+}
+
+function addRow(key){
+  var s = null;
+  for (var i=0;i<SCHEMA.length;i++){ if (SCHEMA[i].key === key) s = SCHEMA[i]; }
+  if (!s) return;
+  var row = {};
+  for (var f=0;f<s.fields.length;f++){ row[s.fields[f].k] = ""; }
+  if (key === "decisions") { row["完成时间"] = "持续"; row["督导"] = D.meta.supervisor || ""; }
+  if (key === "tasks") { row["状态"] = "未开始"; }
+  if (key === "notices") { row["类型"] = "优秀管理者排名"; }
+  if (key === "alerts" && D.meta.period) { /* 期间留空由填表人写 */ }
+  D.sections[key].push(row);
+  renderAll();
+  saveLocal(true);
+  var card = $("sec-" + key);
+  if (card && card.scrollIntoView) setTimeout(function(){ card.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+}
+
+function delRow(key, idx){
+  if (!confirm("确定删除这一条吗？")) return;
+  D.sections[key].splice(idx, 1);
+  renderAll();
+  saveLocal(true);
+}
+
+function buildText(){
+  var m = D.meta, S = D.sections, L = [];
+  L.push(m.title || "生产工作督导报告");
+  if (m.period) L.push(m.period);
+  var line = [];
+  if (m.supervisor) line.push("督导：" + m.supervisor);
+  if (m.filler) line.push("填报人：" + m.filler);
+  if (m.date) line.push("日期：" + humanDate(m.date));
+  if (line.length) L.push(line.join("　"));
+
+  L.push("", "一、上阶段会议决议完成情况");
+  var rows = S.decisions || [];
+  if (!rows.length) L.push("（无）");
+  for (var i=0;i<rows.length;i++){
+    var r = rows[i];
+    L.push((i+1) + ". " + (r["决议事项"] || ""));
+    var a = [];
+    if (r["完成时间"]) a.push("完成时间：" + r["完成时间"]);
+    if (r["责任人"]) a.push("责任人：" + r["责任人"]);
+    if (r["督导"]) a.push("督导：" + r["督导"]);
+    if (a.length) L.push("   " + a.join("｜"));
+    if (r["跟踪结果"]) L.push("   跟踪结果：" + r["跟踪结果"]);
+  }
+
+  L.push("", "二、个人考核指标未达成 / 异常通报");
+  rows = S.alerts || [];
+  if (!rows.length) L.push("（无）");
+  for (var j=0;j<rows.length;j++){
+    var ra = rows[j];
+    L.push(String.fromCharCode(65+j) + "、" + (ra["姓名"] || "") + (ra["期间"] ? ("（" + ra["期间"] + "）") : "") + "：" + (ra["问题描述"] || ""));
+  }
+
+  L.push("", "三、车间日常工作督导检查一览");
+  rows = S.checks || [];
+  if (!rows.length) L.push("（无）");
+  for (var k=0;k<rows.length;k++){
+    var rc = rows[k], w = weekdayOf(rc["日期"]);
+    L.push("· " + (rc["人员"] || "") + " " + (rc["日期"] || "") + (w ? ("（" + w + "）") : "") + "：" + (rc["检查事项"] || ""));
+  }
+
+  L.push("", "四、本阶段检查中发现的问题");
+  rows = S.issues || [];
+  if (!rows.length) L.push("（无）");
+  for (var q=0;q<rows.length;q++){
+    var ri = rows[q];
+    L.push((q+1) + ". " + (ri["问题名称"] || ""));
+    if (ri["问题描述"]) L.push("   问题描述：" + ri["问题描述"]);
+    if (ri["原因分析"]) L.push("   原因分析：" + ri["原因分析"]);
+    if (ri["改善措施"]) L.push("   改善措施：" + ri["改善措施"]);
+  }
+
+  L.push("", "五、下阶段重点工作执行任务");
+  rows = S.tasks || [];
+  if (!rows.length) L.push("（无）");
+  for (var t=0;t<rows.length;t++){
+    var rt = rows[t];
+    L.push((t+1) + ". " + (rt["任务内容"] || "") + "｜责任人：" + (rt["责任人"] || "—") + "｜状态：" + (rt["状态"] || "未开始"));
+  }
+
+  L.push("", "六、排名与乐捐通报");
+  rows = S.notices || [];
+  if (!rows.length) L.push("（无）");
+  for (var n=0;n<rows.length;n++){
+    var rn = rows[n];
+    L.push("【" + (rn["类型"] || "其他") + "】" + (rn["内容"] || ""));
+  }
+
+  L.push("", "督导：" + (m.supervisor || ""));
+  if (m.filler) L.push("填报人：" + m.filler);
+  if (m.company) L.push(m.company);
+  if (m.date) L.push(humanDate(m.date));
+  L.push("", "七、审核栏（审核人填写）");
+  L.push("审核结论：" + (m.auditResult || "未审核"));
+  if (m.auditNote) L.push("审核意见：" + m.auditNote);
+  L.push("审核人签字：" + (m.auditBy || "未填") + "｜审核日期：" + (m.auditDate ? humanDate(m.auditDate) : "未填"));
+  return L.join("\n");
+}
+
+function showReportModal(txt){
+  var ta = $("rptText"); ta.value = txt;
+  $("rptModal").style.display = "flex";
+  setTimeout(function(){ try { ta.focus(); ta.setSelectionRange(0, ta.value.length); } catch(e){} }, 60);
+}
+function copyText(txt){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(
+        function(){ toast("上报内容已复制，回到微信长按粘贴发送"); },
+        function(){ fallbackCopy(txt); });
+      return;
+    }
+  } catch(e){}
+  fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  var ta = document.createElement("textarea");
+  ta.value = txt; ta.setAttribute("readonly", ""); ta.contentEditable = "true";
+  ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "-9999px"; ta.style.fontSize = "16px";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { ta.setSelectionRange(0, ta.value.length); } catch(e){}
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  if (ok) toast("上报内容已复制，回到微信长按粘贴发送");
+  else showReportModal(txt);
+}
+
+function bind(){
+  document.addEventListener("input", onField);
+  document.addEventListener("change", onField);
+
+  $("btnSave").onclick = function(){ saveLocal(false); };
+  $("btnCopy").onclick = function(){ saveLocal(true); copyText(buildText()); };
+  $("btnViewText").onclick = function(){ saveLocal(true); showReportModal(buildText()); };
+  $("btnModalCopy").onclick = function(){ copyText($("rptText").value); };
+  $("btnModalClose").onclick = function(){ $("rptModal").style.display = "none"; };
+  $("rptModal").onclick = function(e){ if (e.target === this) this.style.display = "none"; };
+
+  $("btnExport").onclick = function(){
+    saveLocal(true);
+    var data = JSON.parse(JSON.stringify(D));
+    var ck = data.sections.checks || [];
+    for (var i=0;i<ck.length;i++){ ck[i]["星期"] = weekdayOf(ck[i]["日期"]); }
+    data.meta["导出时间"] = nowStr();
+    data.meta["模板"] = "生产工作督导报告（手机版）";
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "生产工作督导报告-手机填报数据.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    toast("数据文件已导出，可发给审核人");
+  };
+
+  $("btnReset").onclick = function(){
+    if (!confirm("确定放弃已填修改、恢复为预填的 12月第一期内容吗？")) return;
+    D = JSON.parse(JSON.stringify(CFG));
+    try { localStorage.removeItem(KEY); } catch(e){}
+    renderAll();
+    saveLocal(true);
+    toast("已恢复预填内容");
+  };
+
+  $("btnBlank").onclick = function(){
+    if (!confirm("新建空白一期：将清空全部条目内容，只保留标题、公司、督导；确定继续吗？")) return;
+    D.sections = {decisions:[], alerts:[], checks:[], issues:[], tasks:[], notices:[]};
+    D.meta.period = "";
+    D.meta.date = todayStr();
+    D.meta.auditResult = ""; D.meta.auditBy = ""; D.meta.auditDate = ""; D.meta.auditNote = "";
+    renderAll();
+    saveLocal(true);
+    toast("已清空为空白一期，请填写期次与内容");
+  };
+}
+
+function boot(){
+  renderAll();
+  bind();
+  saveLocal(true);
+}
+boot();
+</script>
+</body>
+</html>
