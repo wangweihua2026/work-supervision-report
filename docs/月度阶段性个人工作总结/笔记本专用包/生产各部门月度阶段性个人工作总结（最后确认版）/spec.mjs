@@ -46,7 +46,7 @@ const LEADER_ITEMS = [
   { name: "品质事故发生频次(0次)", target: 0,    dir: "零目标",   w: 10, rule: "0次达标；发生事故扣固定分值（O列，留空按J5）", eFormula: null },
   { name: "人工成本控制工时(按原值)", target: null, dir: "下降为好", w: 15, rule: "按原值口径：目标值D自动=上阶段工时基数E；本阶段填实际工时，≤上阶段达标，超限扣固定分值（O列，留空按J5）", eFormula: '=IF($F$5="","",$F$5)', dFromPrev: true },
   { name: "工伤事故频次(0/事故)",  target: 0,    dir: "零目标",   w: 10, rule: "0事故达标；发生工伤扣固定分值（O列，留空按J5）", eFormula: null },
-  { name: "阶段性督导总结达成率(1)", target: 1,  dir: "上升为好", w: 8,  rule: "按期提交且合格的督导总结份数/应提交份数", eFormula: null },
+  { name: "部门月度个人工作综合评价", target: 1,  dir: "上升为好", w: 8,  rule: "主管每月一次对部门负责人进行月度综合评价；达标为1、未达标按实际评价比率(0~1)填写", eFormula: null },
   { name: "现场工作异常督导次数(阶段天数×30%)", target: null, dir: "上升为好", w: 15, rule: "按原值口径：目标值D自动=阶段天数N4×30%次（1-20日=6次，21-31日=3~3.3次）；本阶段填督导次数，≥目标达标，未达标扣固定分值", eFormula: '=IF($N$4="","",$N$4*30%)', dFromPrev: true },
   { name: "学习与工作总结达成率(1)", target: 1,  dir: "上升为好", w: 8,  rule: "按计划完成学习与总结的项数/应完成项数", eFormula: null },
   { name: "工作总结及考核数据收集(1)", target: 1, dir: "上升为好", w: 6,  rule: "按时、完整上报总结及考核数据", eFormula: null },
