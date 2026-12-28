@@ -94,6 +94,15 @@ details.setting[open] summary:after{content:"▴"}
 .auditstate.back{background:#7f1d1d;border-color:#f87171}
 .auditstate.need{background:#78350f;border-color:#fbbf24}
 @media (max-width:360px){.setgrid{grid-template-columns:1fr}.hero h1{font-size:17px}.bar-in{gap:5px}.btn{font-size:13px;padding:10px 6px}}
+
+.adminlock{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:9px 11px;font-size:12px;color:#7c2d12}
+.adminlock input[type=password]{flex:1;min-width:120px;padding:7px 9px;border:1px solid #fdba74;border-radius:7px;font-size:13px;background:#fff}
+.adminlock button{padding:7px 12px;border:0;border-radius:7px;background:#c2410c;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+.adminlock .msg{flex-basis:100%;color:#9a3412;line-height:1.45}
+.adminlock.unlocked{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+.adminlock.unlocked button{background:#047857}
+.adminlock.unlocked .msg{color:#065f46}
+.audit-lock{display:none;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:8px 10px;font-size:12px;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -117,6 +126,13 @@ details.setting[open] summary:after{content:"▴"}
   <details class="setting" id="settingBox">
     <summary>填报设置（阶段周期 / 工时基数 / 扣分）</summary>
     <div class="setgrid">
+      <div class="adminlock" id="adminLock">
+      <span>审核参数锁</span>
+      <input id="adminPwd" type="password" inputmode="numeric" placeholder="输入审核密码解锁" autocomplete="off">
+      <button type="button" id="adminUnlockBtn">解锁</button>
+      <div class="msg" id="adminLockMsg">目标值由审核人统一设定；工时基数、固定扣分与审核栏已锁定，仅审核人可输入密码解锁</div>
+    </div>
+
       <div class="f"><label>阶段周期</label>
         <select id="cycle"><option value="1-20日">1-20日</option><option value="21-31日">21-31日</option></select>
         <div class="sub">每月两次考核</div>
@@ -174,6 +190,7 @@ details.setting[open] summary:after{content:"▴"}
   <div class="card" id="auditCard">
     <h2 class="sec-title">六、审核栏 <small>审核人填写</small></h2>
     <p class="hint">责任人请勿填写；审核人核对数据后选择审核结论、确认得分并签名（与 Excel 审核栏口径一致）。</p>
+    <p class="audit-lock" id="auditLockHint">【已锁定】请在上方「填报设置」输入审核密码解锁后再填写本栏。</p>
     <div class="setgrid">
       <div class="f"><label>审核结论</label>
         <select id="auditResult"><option value="">未审核</option><option value="通过">通过</option><option value="退回">退回</option><option value="需补充说明">需补充说明</option></select>
@@ -422,6 +439,13 @@ function cycleDays(v){
   saveDraft(true); calc();
 }
 function bind(){
+
+  $("adminUnlockBtn").onclick=function(){
+    var p=$("adminPwd").value.trim();
+    if(_ah(p)!==ADMIN_HASH){ $("adminLockMsg").textContent="密码不正确，仅审核人可修改目标基数、扣分与审核结论"; $("adminPwd").value=""; return; }
+    setAdminLock(false); $("adminPwd").disabled=true; $("adminUnlockBtn").textContent="已解锁"; $("adminPwd").value="";
+    toast("审核参数已解锁");
+  };
   $("cycle").addEventListener("change",function(){cycleDays(this.value);});
   var watch=["days","baseHours","deduct","headcount"];
   for(var i=0;i<watch.length;i++){
@@ -476,6 +500,18 @@ function bind(){
   };
 }
 
+
+var ADMIN_HASH = "1eff327d";
+function _ah(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return ("00000000"+(h>>>0).toString(16)).slice(-8);}
+var ADMIN_FIELDS = ["baseHours","deduct","auditResult","auditScore","auditBy","auditDate","auditNote"];
+function setAdminLock(locked){
+  for(var i=0;i<ADMIN_FIELDS.length;i++){ var el=$(ADMIN_FIELDS[i]); if(el) el.disabled=locked; }
+  var box=$("adminLock"), msg=$("adminLockMsg"), hint=$("auditLockHint");
+  if(box){ box.className="adminlock"+(locked?"":" unlocked"); }
+  if(msg){ msg.textContent=locked?"目标值由审核人统一设定；工时基数、固定扣分与审核栏已锁定，仅审核人可输入密码解锁":"已解锁审核参数与审核栏（本页有效）"; }
+  if(hint){ hint.style.display=locked?"block":"none"; }
+}
+
 function boot(){
   $("hName").textContent=CFG.name;
   $("hDept").textContent=CFG.dept;
@@ -486,6 +522,7 @@ function boot(){
   if(CFG.baseHours!==null && CFG.baseHours!==undefined) $("baseHours").value=CFG.baseHours;
   $("baseHint").textContent="已预填"+CFG.baseHoursNote+"，当期用工成本变动时由审核人修改｜参考≈人数×天数×"+CFG.dailyHours+"×"+CFG.shifts;
   initItems();
+  setAdminLock(true);
   restore();
   bind();
   calc();
