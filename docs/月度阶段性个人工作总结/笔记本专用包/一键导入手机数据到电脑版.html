@@ -47,7 +47,7 @@ td.msg{white-space:normal;color:#64748b}
 <div class="wrap">
   <div class="hero">
     <h1>部门工作总结 + 工作督导报告 → 一键出成品</h1>
-    <p>把手机端导出的「5 份个人阶段性工作总结」和「1 份生产工作督导报告」JSON 一次拖进来，点一下，只出 2 个文件：① 1 份 Word 成品——汇总排名、5 人 10 项明细、督导报告（自动接在最后当附件）全填好，直接打印、发群；② 1 份 Excel 存档——工作簿已填好，月度两期得分自动平均。文件名按期次命名（如「2026年12月21-31日」），不带时间戳，不再散落一堆。</p>
+    <p>把手机端导出的「5 份个人阶段性工作总结」和「1 份生产工作督导报告」JSON 一次拖进来，点一下，只出 2 个文件：① 1 份 Word 成品（A4 横屏大字，开例会直接投影，不需要打印）——第 1 页汇总排名，后面每人 1 页 10 项明细 + 大号得分条 + 异常/改善/问题点/计划/自评/评价，签字栏日期栏已去掉；督导报告自动接在最后当附件；② 1 份 Excel 存档——工作簿已填好，月度两期得分自动平均。文件名按期次命名（如「2026年12月21-31日」），不带时间戳。</p>
   </div>
 
   <div class="card">
@@ -69,14 +69,14 @@ td.msg{white-space:normal;color:#64748b}
     <div class="step"><div class="num">2</div><div><div class="t">核对导入预览</div><div class="d">部门工作总结每人占一行；督导报告显示期次与条目数</div></div></div>
     <div class="tblbox" id="tblbox"><div class="msgline" id="empty">还没有文件，先拖入上面的 .json。</div></div>
     <div id="supBox"></div>
-    <button class="big" id="btnGo" type="button" disabled>一键导入：出 Word 成品 + Excel 存档</button>
+    <button class="big" id="btnGo" type="button" disabled>一键导入：出投影版 Word 成品 + Excel 存档</button>
     <div class="msgline" id="status"></div>
   </div>
 
   <div class="card tip">
     <b>手机端怎么导出：</b>5 位责任人在「个人阶段性工作总结（手机版）」填完 → 页尾点「导出数据」→ 得到本人 .json；督导在「生产工作督导报告（手机版）」填完 → 点「导出数据」→ 得到「生产工作督导报告-手机填报数据.json」→ 微信发给审核人。<br>
     <b>部门工作总结自动写入：</b>阶段周期(H2)、填报日期(J2)、阶段天数(N4)、当期工时基数(F5)、默认固定扣分(J5)、10 项本阶段数据(F8:F17)与备注(M8:M17)、异常问题描述(B23)、改善措施(B24)、3 条主要问题点(B27:B29)、3 条下阶段计划(C32:C34 内容 / I 责任人 / J 截止时间)、自评意见(B36)、审核结论(K36)、行政/主管评价(B37)、审核人签字(I37)、审核日期(K37)。<br>
-    <b>Word 成品（1 份，直接打印）：</b>「生产各部门月度阶段性个人工作总结（例会汇报版·期次）.docx」——第 1 页汇总表（5 人最后得分/得分率/达标项数/审核结论/排名/合计/人均），随后每人一块 10 项指标明细（目标值/本阶段数据/达成状况/是否达标/各项得分）、异常描述/改善措施/问题点/下阶段计划/自评与审核栏；有督导数据时，自动另起一页接「附件：生产工作督导报告」（六大板块 + 审核栏），全程一份 Word 到底。<br>
+    <b>Word 成品（1 份，A4 横屏大字，投影用、不打印）：</b>「生产各部门月度阶段性个人工作总结（例会汇报版·期次）.docx」——第 1 页汇总排名（5 人最后得分/得分率/达标项数/审核结论/排名/合计/人均）；第 2 页起每人 1 页：10 项指标明细（目标值/判定方向/本阶段数据/达成状况/是否达标/各项得分）、大号得分条（最后得分/得分率/达标项数/审核结论）、异常与改善/主要问题点/下阶段计划/自评/行政主管评价；签字栏、日期栏等打印才用的一律不放。有督导数据时另起一页接「附件：生产工作督导报告」。<br>
     <b>Excel 存档（1 份）：</b>「生产各部门月度阶段性个人工作总结（期次）.xlsx」——5 人工作表填好，部门汇总与排名自动重算；月底两期得分÷2 直接用。<br>
     <b>只拖了督导报告、没拖个人总结时：</b>只出 1 份「生产工作督导报告（期次）.docx」。<br>
     <b>不覆盖：</b>机台人数(B4:K4，手机端只有合计参考值，请手工填)；汇总与排名页由公式自动重算，无需手工。
@@ -536,13 +536,84 @@ function periodLabel(cycle, refDate){
   if(d) return d[1] + "年" + Number(d[2]) + "月" + Number(d[3]) + "日";
   return "";
 }
+/* ---------- 月度例会汇报版：A4 横屏大字投影版 Word（每页信息少、字号大、去签字栏） ---------- */
+var PJ_W = 16838, PJ_H = 11906, PJ_MARG = 567;
+function pFontXml(){ return '<w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>'; }
+function pJNorm(v){ return String(v == null ? "" : v).replace(/\s*\n\s*/g, " ").trim(); }
+function pRun(t, sz, o){
+  o = o || {};
+  return '<w:r><w:rPr>' + pFontXml() + (o.b ? '<w:b/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + wEsc(String(t == null ? "" : t)) + '</w:t></w:r>';
+}
+function pPara(runs, o){
+  o = o || {};
+  var ppr = '<w:pPr>'
+    + (o.shd ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.shd + '"/>' : '')
+    + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + (o.line || 260) + '" w:lineRule="' + (o.lr || "auto") + '"/>'
+    + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>';
+  return '<w:p>' + ppr + runs.join('') + '</w:p>';
+}
+function pBreak(){ return '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'; }
+function pGap(tw){ return pPara([], {before:0, after:0, line: tw || 120}); }
+function pTc(w, inner, o){
+  o = o || {};
+  var tcpr = '<w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>'
+    + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '')
+    + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '')
+    + '<w:vAlign w:val="' + (o.va || "center") + '"/></w:tcPr>';
+  return '<w:tc>' + tcpr + (inner || '<w:p/>') + '</w:tc>';
+}
+function pCell(w, text, sz, o){
+  o = o || {};
+  return pTc(w, pPara([pRun(text, sz, o)], {jc: o.jc || "center", line: o.line || 240, lr: o.lr}), o);
+}
+function pTable(widths, rows, kind){
+  var total = widths.reduce(function(a, b){ return a + b; }, 0);
+  var bd;
+  if(kind === "kpi"){
+    bd = '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="single" w:sz="36" w:space="0" w:color="FFFFFF"/></w:tblBorders>';
+  } else {
+    bd = '<w:tblBorders><w:top w:val="single" w:sz="12" w:space="0" w:color="1F4E79"/><w:left w:val="nil"/><w:bottom w:val="single" w:sz="12" w:space="0" w:color="1F4E79"/><w:right w:val="nil"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="C9D2DE"/><w:insideV w:val="nil"/></w:tblBorders>';
+  }
+  var tblpr = '<w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:jc w:val="center"/>' + bd
+    + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>';
+  var grid = '<w:tblGrid>' + widths.map(function(w){ return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
+  var trs = rows.map(function(r){
+    var trpr = '<w:trPr><w:cantSplit/>' + (r.h ? '<w:trHeight w:val="' + r.h + '" w:hRule="atLeast"/>' : '') + (r.hdr ? '<w:tblHeader/>' : '') + '</w:trPr>';
+    return '<w:tr>' + trpr + r.cells.join('') + '</w:tr>';
+  }).join('');
+  return '<w:tbl>' + tblpr + grid + trs + '</w:tbl>';
+}
+function pTblList(xml){
+  var out = [], re = /<w:tbl\b[^>]*>[\s\S]*?<\/w:tbl>/g, m;
+  while((m = re.exec(xml))) out.push(m[0]);
+  return out;
+}
+function pRows(tbl){ var out = [], re = /<w:tr\b[^>]*>[\s\S]*?<\/w:tr>/g, m; while((m = re.exec(tbl))) out.push(m[0]); return out; }
+function pCells(tr){ var out = [], re = /<w:tc\b[^>]*>[\s\S]*?<\/w:tc>/g, m; while((m = re.exec(tr))) out.push(m[0]); return out; }
+function auColor(au){ return au === "通过" ? "1E7B34" : au === "退回" ? "C00000" : au === "需补充说明" ? "B45309" : "6B7280"; }
+function auMark(au){ return au ? "☑ " + au : "未审核"; }
+function pPackDocx(bodyXml){
+  var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    + '<Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  return zipStore([
+    {name:"[Content_Types].xml", data:encode(ct)},
+    {name:"_rels/.rels", data:encode(rels)},
+    {name:"word/document.xml", data:encode(bodyXml)}
+  ]);
+}
 async function buildReportDocx(ordered, stats, sup){
   var bin = atob(REPORT_TPL_B64), n = bin.length, u8 = new Uint8Array(n);
   for(var i=0;i<n;i++) u8[i] = bin.charCodeAt(i);
   var files = await unzip(u8.buffer);
   var fi = -1; for(var k=0;k<files.length;k++) if(files[k].name === "word/document.xml") fi = k;
   if(fi < 0) throw new Error("汇报版模板缺少 word/document.xml");
-  var xml = decode(files[fi].data);
+  var tpl = decode(files[fi].data);
+  var tplTbls = pTblList(tpl);
+  if(tplTbls.length < 51) throw new Error("汇报版模板结构异常：表格数 " + tplTbls.length);
 
   var imp = ordered.filter(function(rec){ return !!stats[rec.name]; });
   imp.forEach(function(rec){
@@ -550,8 +621,24 @@ async function buildReportDocx(ordered, stats, sup){
     imp.forEach(function(o){ if(stats[o.name].total > t) higher++; });
     stats[rec.name].rank = higher + 1;
     var au = rec.data.audit || {};
-    stats[rec.name].au = (au.result==="通过"||au.result==="退回"||au.result==="需补充说明") ? au.result : "";
+    stats[rec.name].au = (au.result === "通过" || au.result === "退回" || au.result === "需补充说明") ? au.result : "";
   });
+
+  /* 从模板读：责任人班组/岗位/机台、每人 10 项指标名称与判定方向（模板仍是唯一数据源） */
+  var roster = {};
+  pRows(tplTbls[3]).slice(1, 6).forEach(function(tr){
+    var c = pCells(tr).map(tcText);
+    if(c[1]) roster[c[1]] = { team: c[2] || "", machine: c[3] || "", post: c[4] || "" };
+  });
+  var itemsMeta = [];
+  for(var pi=0; pi<PERSONS.length; pi++){
+    var meta = [];
+    pRows(tplTbls[6 + pi*9 + 3]).slice(1, 11).forEach(function(tr){
+      var c = pCells(tr).map(tcText);
+      meta.push({ no: c[0] || "", name: c[1] || "", dir: c[3] || "" });
+    });
+    itemsMeta.push(meta);
+  }
 
   var anyMeta = (ordered[0] && ordered[0].data && ordered[0].data.meta) || {};
   var cycle = anyMeta.cycle || "";
@@ -559,148 +646,176 @@ async function buildReportDocx(ordered, stats, sup){
   var auditBy = "";
   for(var q=0;q<ordered.length;q++){ var aq = ordered[q].data.audit || {}; if(aq.by){ auditBy = String(aq.by); break; } }
 
-  /* 顶部信息表：考核阶段 / 填报周期 / 审核人 */
-  xml = editTable(xml, 2, function(t){
-    if(rangeTxt) t = editRow(t, 0, function(r){ return editCell(r, 1, function(c){ return tcSet(c, rangeTxt); }); });
-    if(cycle)    t = editRow(t, 0, function(r){ return editCell(r, 3, function(c){ return tcSet(c, "月度阶段性（" + cycle + "）"); }); });
-    if(auditBy)  t = editRow(t, 1, function(r){ return editCell(r, 1, function(c){ return tcSet(c, auditBy); }); });
-    return t;
+  function grpW(a){ return a==="通过"?1 : a==="退回"?2 : a==="需补充说明"?3 : 4; }
+  var names = imp.map(function(r){ return r.name; });
+  names.sort(function(a, b){
+    var A = stats[a], B = stats[b];
+    return (grpW(A.au)*100000 + (1000 - A.total*10)*10 + (PERSONS.indexOf(a)+1)) - (grpW(B.au)*100000 + (1000 - B.total*10)*10 + (PERSONS.indexOf(b)+1));
   });
 
-  /* 一、5 位责任人考核得分汇总（按审核结论分组、组内得分降序；与 Excel 汇总页口径一致） */
-  xml = editTable(xml, 3, function(t){
-    var trs = [], m, reTr = /<w:tr\b[^>]*>[\s\S]*?<\/w:tr>/g;
-    while((m = reTr.exec(t))) trs.push(m[0]);
-    if(trs.length !== 8) throw new Error("汇报版汇总表结构异常：行数 " + trs.length);
-    var infos = [];
-    for(var j=1;j<=5;j++){
-      var texts = [], mt, reTc = /<w:tc\b[^>]*>[\s\S]*?<\/w:tc>/g;
-      while((mt = reTc.exec(trs[j]))) texts.push(tcText(mt[0]));
-      infos.push({ name: texts[1] || "", cells: texts, st: stats[texts[1]] || null });
-    }
-    function grpW(a){ return a==="通过"?1 : a==="退回"?2 : a==="需补充说明"?3 : 4; }
-    var idxs = [0,1,2,3,4];
-    idxs.sort(function(a,b){
-      var A = infos[a], B = infos[b];
-      if(!!A.st !== !!B.st) return A.st ? -1 : 1;
-      if(!A.st) return a - b;
-      var ka = grpW(A.st.au)*100000 + (1000 - A.st.total*10)*10 + (a+1);
-      var kb = grpW(B.st.au)*100000 + (1000 - B.st.total*10)*10 + (b+1);
-      return ka - kb;
-    });
-    var sumTotal = 0, sumPass = 0, sumRate = 0, cnt = 0;
-    imp.forEach(function(rec){ var s = stats[rec.name]; sumTotal += s.total; sumPass += s.pass; sumRate += s.rate; cnt++; });
-    sumTotal = Math.round(sumTotal*100)/100;
-    var avgTotal = cnt ? Math.round(sumTotal/cnt*100)/100 : 0;
-    var avgRate = cnt ? sumRate/cnt : 0;
-    var avgPass = cnt ? Math.round(sumPass/cnt*100)/100 : 0;
+  var sumTotal = 0, sumPass = 0, sumRate = 0, cnt = imp.length;
+  imp.forEach(function(rec){ var s = stats[rec.name]; sumTotal += s.total; sumPass += s.pass; sumRate += s.rate; });
+  sumTotal = Math.round(sumTotal*100)/100;
+  var avgTotal = cnt ? Math.round(sumTotal/cnt*100)/100 : 0;
+  var avgRate = cnt ? sumRate/cnt : 0;
+  var avgPass = cnt ? Math.round(sumPass/cnt*100)/100 : 0;
 
-    var newRows = "";
-    for(var j=0;j<5;j++){
-      var src = infos[idxs[j]], st = src.st;
-      var vals = [ String(j+1), src.name, src.cells[2], src.cells[3], src.cells[4],
-                   st ? fnum(st.total) : "", st ? fpct(st.rate) : "", st ? String(st.pass) : "",
-                   st ? (st.au || "未审核") : "", st ? String(st.rank) : "" ];
-      newRows += setRowCells(trs[j+1], vals);
+  var B = [];
+
+  /* ===== 第 1 页：标题 + 5 人汇总排名 ===== */
+  B.push(pPara([pRun("生产各部门月度阶段性个人工作总结", 64, {b:true, color:"1F4E79"})], {jc:"center", before:60, after:40, line:300}));
+  B.push(pPara([pRun("月度例会汇报 · 考核得分与排名", 30, {color:"1F2937"})], {jc:"center", before:0, after:30}));
+  var metaLine = [];
+  if(rangeTxt) metaLine.push("考核阶段：" + rangeTxt);
+  if(cycle) metaLine.push("填报周期：月度阶段性（" + cycle + "）");
+  if(auditBy) metaLine.push("审核人：" + auditBy);
+  if(metaLine.length) B.push(pPara([pRun(metaLine.join("　｜　"), 24, {color:"6B7280"})], {jc:"center", before:0, after:140}));
+  B.push(pPara([pRun("一、考核得分汇总与排名", 34, {b:true, color:"1F4E79"})], {before:40, after:80}));
+
+  var sw = [1000, 2150, 1550, 2950, 2100, 2050, 1900, 2004];
+  var srows = [];
+  var shd = [];
+  ["排名","责任人","班组","岗位","最后得分","得分率","达标项数","审核结论"].forEach(function(t, ci){
+    shd.push(pCell(sw[ci], t, 28, {b:true, color:"FFFFFF", fill:"1F4E79"}));
+  });
+  srows.push({h:560, hdr:true, cells: shd});
+  names.forEach(function(nm, idx){
+    var st = stats[nm], ro = roster[nm] || {};
+    var fill = (idx % 2) ? "F3F6FA" : null;
+    srows.push({h:620, cells: [
+      pCell(sw[0], String(idx+1), 32, {b:true, color:"1F4E79", fill:fill}),
+      pCell(sw[1], nm, 36, {b:true, color:"1F2937", fill:fill}),
+      pCell(sw[2], ro.team, 30, {color:"334155", fill:fill}),
+      pCell(sw[3], ro.post, 30, {color:"334155", fill:fill}),
+      pCell(sw[4], fnum(st.total) + " 分", 44, {b:true, color:"1F4E79", fill:fill}),
+      pCell(sw[5], fpct(st.rate), 34, {b:true, color:"1F2937", fill:fill}),
+      pCell(sw[6], st.pass + " / 10", 34, {b:true, color:"1F2937", fill:fill}),
+      pCell(sw[7], st.au || "未审核", 34, {b:true, color:auColor(st.au || ""), fill:fill})
+    ]});
+  });
+  srows.push({h:560, cells: [
+    pTc(sw[0]+sw[1]+sw[2]+sw[3], pPara([pRun("合计（" + cnt + " 人总分 / 满分 " + (cnt*50) + " 分）", 28, {b:true, color:"1F4E79"})], {jc:"right", line:240}), {span:4, fill:"E8EEF7"}),
+    pCell(sw[4], fnum(sumTotal) + " 分", 40, {b:true, color:"1F4E79", fill:"E8EEF7"}),
+    pCell(sw[5], "—", 30, {color:"6B7280", fill:"E8EEF7"}),
+    pCell(sw[6], String(sumPass), 34, {b:true, color:"1F2937", fill:"E8EEF7"}),
+    pCell(sw[7], "—", 30, {color:"6B7280", fill:"E8EEF7"})
+  ]});
+  srows.push({h:560, cells: [
+    pTc(sw[0]+sw[1]+sw[2]+sw[3], pPara([pRun("部门人均（总分 / 得分率 / 达标项数）", 28, {b:true, color:"1F4E79"})], {jc:"right", line:240}), {span:4, fill:"E8EEF7"}),
+    pCell(sw[4], fnum(avgTotal) + " 分", 40, {b:true, color:"1F4E79", fill:"E8EEF7"}),
+    pCell(sw[5], fpct(avgRate), 34, {b:true, color:"1F2937", fill:"E8EEF7"}),
+    pCell(sw[6], fnum(avgPass), 34, {b:true, color:"1F2937", fill:"E8EEF7"}),
+    pCell(sw[7], "—", 30, {color:"6B7280", fill:"E8EEF7"})
+  ]});
+  B.push(pTable(sw, srows, "grid"));
+  B.push(pGap(140));
+  B.push(pPara([pRun("计分口径：每项分值＝比重×50%，达标得满分，未达标按固定分值扣减；排名先按审核结论分组（通过 → 退回 → 需补充说明 → 未审核），组内按最后得分从高到低。", 22, {color:"6B7280"})], {before:80, after:0}));
+
+  /* ===== 第 2 页起：每人 1 页投影页（指标表 + 大号得分条 + 异常/改善/问题/计划/自评/评价） ===== */
+  names.forEach(function(nm, oi){
+    var rec = null; for(var x=0;x<ordered.length;x++) if(ordered[x].name === nm) rec = ordered[x];
+    if(!rec || !stats[nm]) return;
+    var st = stats[nm], d = rec.data || {}, au = d.audit || {}, ro = roster[nm] || {};
+    var meta = itemsMeta[PERSONS.indexOf(nm)] || [];
+
+    B.push(pBreak());
+    var tail = [];
+    if(ro.team) tail.push(ro.team);
+    if(ro.post) tail.push(ro.post);
+    if(ro.machine) tail.push("机台 " + ro.machine);
+    tail.push("排名第 " + st.rank);
+    B.push(pPara([pRun(nm, 46, {b:true, color:"1F2937"}), pRun("　" + tail.join(" · "), 26, {color:"6B7280"})], {before:0, after:0, line:280, lr:"exact"}));
+    var sub = [];
+    if(rangeTxt) sub.push("考核阶段：" + rangeTxt);
+    if(cycle) sub.push("填报周期：" + cycle);
+    sub.push("序号 " + (oi+1) + " / " + cnt);
+    B.push(pPara([pRun(sub.join("　｜　"), 22, {color:"6B7280"})], {before:0, after:50}));
+
+    var iw = [700, 6000, 1300, 1300, 1500, 1500, 1300, 1050, 1054];
+    var LC = 320;  /* 投影表格单行行距：16 磅（exact），一页放得下 */
+    var irows = [], hd = [];
+    ["序号","考核项目","目标值","判定方向","本阶段数据","达成状况","是否达标","分值","得分"].forEach(function(t, ci){
+      hd.push(pCell(iw[ci], t, 24, {b:true, color:"FFFFFF", fill:"1F4E79", line:LC, lr:"exact"}));
+    });
+    irows.push({h:400, hdr:true, cells: hd});
+    for(var r=0; r<10; r++){
+      var row = st.rows[r], m = meta[r] || {no:String(r+1), name:"", dir:""};
+      var fill = (r % 2) ? "F3F6FA" : null;
+      var okTxt = row.ok === null ? "—" : (row.ok ? "达标" : "未达标");
+      var okCol = row.ok === null ? "6B7280" : (row.ok ? "1E7B34" : "C00000");
+      irows.push({h:370, cells: [
+        pCell(iw[0], m.no || String(r+1), 22, {color:"6B7280", fill:fill, line:LC, lr:"exact"}),
+        pTc(iw[1], pPara([pRun(m.name, 26, {color:"1F2937"})], {line:LC, lr:"exact"}), {fill:fill}),
+        pCell(iw[2], row.d === null ? "—" : fnum(row.d), 26, {b:true, color:"1F4E79", fill:fill, line:LC, lr:"exact"}),
+        pCell(iw[3], m.dir, 22, {color:"6B7280", fill:fill, line:LC, lr:"exact"}),
+        pCell(iw[4], row.f === null ? "—" : fnum(row.f), 26, {b:true, color:"1F2937", fill:fill, line:LC, lr:"exact"}),
+        pCell(iw[5], row.g || "—", 26, {color:okCol, fill:fill, line:LC, lr:"exact"}),
+        pCell(iw[6], okTxt, 26, {b:true, color:okCol, fill:fill, line:LC, lr:"exact"}),
+        pCell(iw[7], fnum(row.j), 24, {color:"6B7280", fill:fill, line:LC, lr:"exact"}),
+        pCell(iw[8], row.k === null ? "—" : fnum(row.k), 26, {b:true, color: row.ok === false ? "C00000" : "1E7B34", fill:fill, line:LC, lr:"exact"})
+      ]});
     }
-    var r6 = setRowCells(trs[6], [null, fnum(sumTotal), null, String(sumPass), null, null]);
-    var r7 = setRowCells(trs[7], [null, fnum(avgTotal), fpct(avgRate), fnum(avgPass), null, null]);
-    var pos = 0, bounds = [];
-    for(var j=0;j<8;j++){ var p = t.indexOf(trs[j], pos); bounds.push(p); pos = p + trs[j].length; }
-    return t.slice(0, bounds[1]) + newRows + r6 + r7 + t.slice(bounds[7] + trs[7].length);
+    irows.push({h:400, cells: [
+      pTc(iw.slice(0,7).reduce(function(a,b){ return a+b; },0), pPara([pRun("合计（10 项考核，总分 50 分）", 26, {b:true, color:"1F4E79"})], {jc:"right", line:LC, lr:"exact"}), {span:7, fill:"E8EEF7"}),
+      pCell(iw[7], fnum(st.full), 26, {b:true, color:"1F4E79", fill:"E8EEF7", line:LC, lr:"exact"}),
+      pCell(iw[8], fnum(st.total), 30, {b:true, color:"1F4E79", fill:"E8EEF7", line:LC, lr:"exact"})
+    ]});
+    B.push(pTable(iw, irows, "grid"));
+    B.push(pGap(80));
+
+    /* 大号得分条：标签 + 数值同一行，省高度 */
+    var kw = [4500, 3200, 3200, 4804];
+    function kpiCell(w, label, val, sz, col){
+      return pTc(w, pPara([pRun(label + "　", 22, {color:"6B7280"}), pRun(val, sz, {b:true, color:col})], {jc:"center", line:540, lr:"exact"}), {fill:"F1F5F9"});
+    }
+    B.push(pTable(kw, [{h:600, cells: [
+      kpiCell(kw[0], "最后得分", fnum(st.total) + " / 50 分", 48, "1F4E79"),
+      kpiCell(kw[1], "得分率", fpct(st.rate), 40, "1F4E79"),
+      kpiCell(kw[2], "达标项数", st.pass + " / 10", 40, st.pass === 10 ? "1E7B34" : "1F4E79"),
+      kpiCell(kw[3], "审核结论", auMark(st.au || ""), 40, auColor(st.au || ""))
+    ]}], "kpi"));
+    B.push(pGap(70));
+
+    function txtP(label, val){
+      var v = pJNorm(val);
+      var runs = v ? [pRun(label + "　", 24, {b:true, color:"1F4E79"}), pRun(v, 26, {color:"1F2937"})]
+                   : [pRun(label + "　", 24, {b:true, color:"1F4E79"}), pRun("（未填）", 24, {color:"9CA3AF"})];
+      return pPara(runs, {before:110, after:0, line:340, lr:"exact"});
+    }
+    B.push(txtP("异常问题描述", d.abnormal));
+    B.push(txtP("改善措施及落实", d.improve));
+    var probs = (d.problems || []).map(pJNorm).filter(function(x){ return x !== ""; });
+    B.push(txtP("主要问题点", probs.map(function(x, i){ return (i+1) + ". " + x; }).join("　　")));
+    var plans = (d.plans || []).filter(function(p){ return p && pJNorm(p.content) !== ""; });
+    B.push(txtP("下阶段工作计划", plans.map(function(p, i){
+      var s = (i+1) + ". " + pJNorm(p.content), ex = [];
+      if(p.owner) ex.push("责任人：" + pJNorm(p.owner));
+      if(p.due) ex.push("截止：" + pJNorm(p.due));
+      if(ex.length) s += "（" + ex.join("；") + "）";
+      return s;
+    }).join("　　")));
+    B.push(txtP("自评意见", d.selfEval));
+    B.push(txtP("审核评价", au.note));
   });
 
-  /* 每人明细：指标表 / 得分表 / 异常改善 / 问题点 / 计划 / 自评与审核栏 */
-  for(var pi=0; pi<PERSONS.length; pi++){
-    var pnm = PERSONS[pi], rec = null;
-    for(var x=0;x<ordered.length;x++) if(ordered[x].name === pnm) rec = ordered[x];
-    if(!rec || !stats[pnm]) continue;
-    var st = stats[pnm], d = rec.data, au = d.audit || {}, base = 6 + pi*9;
-
-    if(rangeTxt) xml = editTable(xml, base+2, function(t){ return editRow(t, 2, function(r){ return editCell(r, 1, function(c){ return tcSet(c, rangeTxt); }); }); });
-
-    xml = editTable(xml, base+3, function(t){
-      for(var rr=1; rr<=10; rr++){
-        (function(row){
-          t = editRow(t, rr, function(r){
-            r = editCell(r, 2, function(c){ return tcSet(c, row.d===null ? "" : fnum(row.d)); });
-            r = editCell(r, 4, function(c){ return tcSet(c, row.f===null ? "" : fnum(row.f)); });
-            r = editCell(r, 5, function(c){ return tcSet(c, row.g || ""); });
-            r = editCell(r, 6, function(c){ return tcSet(c, row.ok===null ? "" : (row.ok ? "达标" : "未达标")); });
-            r = editCell(r, 8, function(c){ return tcSet(c, row.k===null ? "" : fnum(row.k)); });
-            return r;
-          });
-        })(st.rows[rr-1]);
-      }
-      return editRow(t, 11, function(r){ return editCell(r, 2, function(c){ return tcSet(c, fnum(st.total)); }); });
-    });
-
-    xml = editTable(xml, base+4, function(t){
-      t = editRow(t, 0, function(r){
-        r = editCell(r, 1, function(c){ return tcSet(c, fnum(st.total) + " / 50 分"); });
-        r = editCell(r, 3, function(c){ return tcSet(c, fpct(st.rate)); });
-        r = editCell(r, 5, function(c){ return tcSet(c, st.pass + " / 10"); });
-        return r;
-      });
-      if(st.au){
-        t = editRow(t, 1, function(r){
-          return editCell(r, 1, function(c){
-            var s = tcText(c), opts = ["通过","退回","需补充说明"];
-            for(var z=0; z<opts.length; z++) if(opts[z] === st.au) s = s.replace("□ " + opts[z], "☑ " + opts[z]);
-            return tcSet(c, s);
-          });
-        });
-      }
-      return t;
-    });
-
-    xml = editTable(xml, base+5, function(t){
-      if(d.abnormal) t = editRow(t, 0, function(r){ return editCell(r, 1, function(c){ return tcSetLines(c, [String(d.abnormal)]); }); });
-      if(d.improve)  t = editRow(t, 1, function(r){ return editCell(r, 1, function(c){ return tcSetLines(c, [String(d.improve)]); }); });
-      return t;
-    });
-
-    var probs = (d.problems||[]).map(function(x){ return String(x==null?"":x).trim(); }).filter(function(x){ return x!==""; });
-    if(probs.length) xml = editTable(xml, base+6, function(t){
-      return editRow(t, 0, function(r){ return editCell(r, 0, function(c){ return tcSetLines(c, probs.map(function(x,i){ return (i+1) + ". " + x; })); }); });
-    });
-
-    var plans = (d.plans||[]).filter(function(p){ return p && String(p.content||"").trim()!==""; });
-    if(plans.length) xml = editTable(xml, base+7, function(t){
-      return editRow(t, 0, function(r){ return editCell(r, 0, function(c){ return tcSetLines(c, plans.map(function(p,i){
-        var s = (i+1) + ". " + String(p.content||"").trim(), ex = [];
-        if(p.owner) ex.push("责任人：" + p.owner);
-        if(p.due) ex.push("截止：" + p.due);
-        if(ex.length) s += "（" + ex.join("；") + "）";
-        return s;
-      })); }); });
-    });
-
-    xml = editTable(xml, base+8, function(t){
-      if(d.selfEval) t = editRow(t, 0, function(r){ return editCell(r, 1, function(c){ return tcSetLines(c, [String(d.selfEval)]); }); });
-      if(au.note)    t = editRow(t, 1, function(r){ return editCell(r, 1, function(c){ return tcSetLines(c, [String(au.note)]); }); });
-      t = editRow(t, 2, function(r){
-        if(au.by)   r = editCell(r, 1, function(c){ return tcSet(c, String(au.by)); });
-        if(au.date) r = editCell(r, 3, function(c){ return tcSet(c, String(au.date)); });
-        return r;
-      });
-      return t;
-    });
-  }
-
-  /* 附件：生产工作督导报告。有督导数据时接在汇报版后面，合成一份 Word，直接打印/发群 */
+  /* ===== 附件：生产工作督导报告（有督导数据时另起一页，同横屏大字） ===== */
   if(sup && sup.data){
-    var sl = buildReportLines(sup.data);
-    if(sl.length && sl[0].lv === 0) sl = sl.slice(1);
-    sl.unshift({t:"附件：生产工作督导报告", lv:1});
-    var secAt = xml.lastIndexOf("<w:sectPr");
-    if(secAt < 0) throw new Error("汇报版模板结构异常：缺少分节属性");
-    var pageBreak = '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>';
-    xml = xml.slice(0, secAt) + pageBreak + docxParas(sl) + xml.slice(secAt);
+    B.push(pBreak());
+    B.push(pPara([pRun("附件：生产工作督导报告", 44, {b:true, color:"1F4E79"})], {before:0, after:100, line:300}));
+    var lines = buildReportLines(sup.data);
+    if(lines.length && lines[0].lv === 0) lines = lines.slice(1);
+    lines.forEach(function(x){
+      var t = pJNorm(x.t);
+      if(!t) return;
+      if(x.lv === 1) B.push(pPara([pRun(t, 38, {b:true, color:"1F4E79"})], {before:220, after:40, line:300}));
+      else if(x.lv === 3) B.push(pPara([pRun(t, 24, {color:"6B7280"})], {before:0, after:0, line:260}));
+      else B.push(pPara([pRun(t, 28, {color:"1F2937"})], {before:20, after:0, line:280}));
+    });
   }
 
-  files[fi].data = encode(xml);
-  return zipStore(files);
+  var sect = '<w:sectPr><w:pgSz w:w="' + PJ_W + '" w:h="' + PJ_H + '" w:orient="landscape"/><w:pgMar w:top="' + PJ_MARG + '" w:right="' + PJ_MARG + '" w:bottom="' + PJ_MARG + '" w:left="' + PJ_MARG + '" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + B.join("") + sect + '</w:body></w:document>';
+  return pPackDocx(doc);
 }
 
 function downloadBlob(blob,name){
@@ -785,7 +900,7 @@ async function doImport(){
     var rdoc = await buildReportDocx(ordered, stats, supervision);
     var rname = "生产各部门月度阶段性个人工作总结（例会汇报版·" + label + "）.docx";
     downloadBlob(new Blob([rdoc], {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}), rname);
-    made.push(rname + (supervision ? "（含督导报告附件，直接打印）" : "（直接打印）"));
+    made.push(rname + (supervision ? "（横屏投影版，含督导报告附件）" : "（横屏投影版）"));
     } else if(supervision){
       var doc = buildDocx(supervision.data);
       var dname = "生产工作督导报告（" + label + "）.docx";
@@ -793,7 +908,7 @@ async function doImport(){
       made.push(dname);
     }
     if(!made.length) throw new Error("没有可导入的内容");
-    toast(st, "已生成 " + made.length + " 个文件：" + made.join("；") + (records.length ? "。Word 是例会直接用的成品，Excel 是存档底表。" : "。"), "done");
+    toast(st, "已生成 " + made.length + " 个文件：" + made.join("；") + (records.length ? "。Word 是例会投影用的成品（A4 横屏大字），Excel 是存档底表。" : "。"), "done");
   }catch(e){
     toast(st, "导入失败：" + (e && e.message ? e.message : e), "err");
   }
