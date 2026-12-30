@@ -76,6 +76,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
 .auditstate.ok{background:#14532d;border-color:#22c55e}
 .auditstate.back{background:#7f1d1d;border-color:#f87171}
 .auditstate.need{background:#78350f;border-color:#fbbf24}
+@media (max-width:420px){.bar-in{gap:4px}.btn{font-size:12px;padding:11px 4px}.btn.main{font-size:13px}}
 @media (max-width:360px){.mgrid{grid-template-columns:1fr}.hero h1{font-size:17px}.bar-in{gap:5px}.btn{font-size:13px;padding:10px 6px}}
 </style>
 </head>
@@ -136,7 +137,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
     </div>
   </div>
 
-  <div class="notice">微信转发使用：点开本页逐项填写 → 点底部「复制上报内容」→ 回到微信聊天框长按粘贴发送即可。草稿自动存在本手机浏览器里，换手机或清理微信缓存会丢失，填完请及时上报。<br><button class="linkbtn" id="btnViewText" type="button">查看上报文字（可长按全选复制）</button></div>
+  <div class="notice">微信转发使用：点开本页逐项填写 → 点「复制上报内容」粘贴到微信，或点「导出文字版」直接转发 .txt 文件（.json 仅供电脑导入，微信里不要选浏览器打开）。草稿自动存在本手机浏览器里，换手机或清理微信缓存会丢失，填完请及时上报。<br><button class="linkbtn" id="btnViewText" type="button">查看上报文字（可长按全选复制）</button></div>
 </div>
 
 <datalist id="nameList">
@@ -147,7 +148,8 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
   <button class="btn sm" id="btnReset" type="button">重置</button>
   <button class="btn" id="btnSave" type="button">保存草稿</button>
   <button class="btn main" id="btnCopy" type="button">复制上报内容</button>
-  <button class="btn" id="btnExport" type="button">导出数据</button>
+  <button class="btn" id="btnExportTxt" type="button">导出文字版</button>
+  <button class="btn" id="btnExport" type="button">导出JSON</button>
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="rptModal"><div class="modal-box">
@@ -492,6 +494,18 @@ function bind(){
   $("btnModalCopy").onclick = function(){ copyText($("rptText").value); };
   $("btnModalClose").onclick = function(){ $("rptModal").style.display = "none"; };
   $("rptModal").onclick = function(e){ if (e.target === this) this.style.display = "none"; };
+
+  $("btnExportTxt").onclick = function(){
+    saveLocal(true);
+    var txt = buildText();
+    var blob = new Blob(["\ufeff"+txt], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "生产工作督导报告-上报文字.txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    toast("文字版已导出，可在微信里直接转发给审核人");
+  };
 
   $("btnExport").onclick = function(){
     saveLocal(true);
