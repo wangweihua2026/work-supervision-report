@@ -114,7 +114,7 @@ function readDrop(dataTransfer){
   }
 }
 function readJSONFiles(fileList){
-  var fs = Array.prototype.slice.call(fileList || []);
+  var fs = Array.prototype.slice.call(fileList || []).filter(function(f){ return /\.json$/i.test(f.name || ""); });
   var jobs = fs.map(function(f){
     return new Promise(function(res,rej){
       var fr = new FileReader();
