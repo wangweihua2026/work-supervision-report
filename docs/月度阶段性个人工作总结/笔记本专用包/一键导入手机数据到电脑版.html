@@ -36,33 +36,22 @@ td.msg{white-space:normal;color:#64748b}
 .msgline.done{color:#166534;font-weight:700}
 .tip{margin-top:12px;font-size:12.5px;color:#64748b;border-top:1px dashed #e3e9f2;padding-top:10px}
 .tip b{color:#334155}
-.basepick{font-size:12.5px;color:#64748b;margin-top:8px}
-.basepick label{cursor:pointer;color:#1d4ed8;font-weight:600}
-.basepick input{display:none}
-.basepick .bname{color:#334155}
-.small{font-size:12px;color:#94a3b8;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
-    <h1>部门工作总结 + 工作督导报告 → 一键出成品</h1>
-    <p>把手机端导出的「5 份个人阶段性工作总结」和「1 份生产工作督导报告」JSON 一次拖进来，点一下，只出 2 个文件：① 1 份 Word 成品（A4 横屏大字，开例会直接投影，不需要打印）——第 1 页汇总排名，后面每人 1 页 10 项明细 + 大号得分条 + 异常/改善/问题点/计划/自评/评价，签字栏日期栏已去掉；督导报告自动接在最后当附件；② 1 份 Excel 存档——工作簿已填好，本期得分自动写进汇总页，与预填的上期得分自动算出「本月实际得分」（两期÷2），Word 汇总表也同步多一列「本月累计」。文件名按期次命名（如「2026年12月21-31日」），不带时间戳。</p>
+    <h1>手机 JSON 全拖进来 → 一键出 2 个成品</h1>
+    <p>不用分类、不用管顺序，收到几个拖几个（也可把整个文件夹直接拖进来）。点一下按钮，自动出「例会投影版 Word」+「Excel 存档」，得分、排名、本月累计全部自动算好。</p>
   </div>
 
   <div class="card">
-    <div class="step"><div class="num">1</div><div><div class="t">选择或拖入手机导出的 JSON 文件（两类可一起拖）</div><div class="d">个人总结：5 份，如「个人阶段性工作总结-瞿计永-1-20日.json」；督导报告：1 份「生产工作督导报告-手机填报数据.json」</div></div></div>
+    <div class="step"><div class="num">1</div><div><div class="t">把手机导出的 .json 全拖进来（或个人 + 督导一起选）</div><div class="d">只认 .json；其他文件自动跳过。同一人重复拖入以最后一次为准。</div></div></div>
     <label class="drop" id="drop">
-      <b>点击选择文件，或把 .json 文件拖到这里</b>
-      <span>支持多选；同一人重复拖入以最后一次为准；督导报告以最后一次为准</span>
+      <b>点此选择 .json，或把 .json / 整个文件夹拖到这里</b>
+      <span>一个框搞定，不用再选底板、不用分个人和督导</span>
       <input type="file" id="fileIn" accept=".json,application/json" multiple>
     </label>
-    <div class="basepick">底板：
-      <label for="baseIn">选择已调整过的电脑版 .xlsx（可选）</label>
-      <input type="file" id="baseIn" accept=".xlsx">
-      <span class="bname" id="baseName">默认使用内置定稿版</span>
-      <div class="small">不改底板就不用管这项；内置的就是当前定稿版，公式/格式/下拉全部保留。</div>
-    </div>
   </div>
 
   <div class="card">
@@ -74,12 +63,9 @@ td.msg{white-space:normal;color:#64748b}
   </div>
 
   <div class="card tip">
-    <b>手机端怎么导出：</b>5 位责任人在「个人阶段性工作总结（手机版）」填完 → 页尾点「导出数据」→ 得到本人 .json；督导在「生产工作督导报告（手机版）」填完 → 点「导出数据」→ 得到「生产工作督导报告-手机填报数据.json」→ 微信发给审核人。<br>
-    <b>部门工作总结自动写入：</b>阶段周期(H2)、填报日期(J2)、阶段天数(N4)、当期工时基数(F5)、默认固定扣分(J5)、10 项本阶段数据(F8:F17)与备注(M8:M17)、异常问题描述(B23)、改善措施(B24)、3 条主要问题点(B27:B29)、3 条下阶段计划(C32:C34 内容 / I 责任人 / J 截止时间)、自评意见(B36)、审核结论(K36)、行政/主管评价(B37)、审核人签字(I37)、审核日期(K37)。<br>
-    <b>Word 成品（1 份，A4 横屏大字，投影用、不打印）：</b>「生产各部门月度阶段性个人工作总结（例会汇报版·期次）.docx」——第 1 页汇总排名（5 人本期得分/本月累计/得分率/达标项数/审核结论/排名/合计/人均）；第 2 页起每人 1 页：10 项指标明细（目标值/判定方向/本阶段数据/达成状况/是否达标/各项得分）、大号得分条（最后得分/得分率/达标项数/审核结论）、异常与改善/主要问题点/下阶段计划/自评/行政主管评价；签字栏、日期栏等打印才用的一律不放。有督导数据时另起一页接「附件：生产工作督导报告」。<br>
-    <b>Excel 存档（1 份）：</b>「生产各部门月度阶段性个人工作总结（期次）.xlsx」——5 人工作表填好，部门汇总与排名自动重算；本期得分自动写入汇总页对应列（21-31日→N 列，1-20日→M 列；1-20 日得分已预填 44/48/50/46/48），O 列「本月实际得分」＝两期÷2 自动出数。<br>
-    <b>只拖了督导报告、没拖个人总结时：</b>只出 1 份「生产工作督导报告（期次）.docx」。<br>
-    <b>不覆盖：</b>机台人数(B4:K4，手机端只有合计参考值，请手工填)；汇总与排名页、本月实际得分（两期÷2）由公式自动重算，无需手工。
+    <b>怎么用：</b>手机填完点「导出数据」得 .json → 微信发给审核人 → 全拖进上面的框 → 点按钮，直接拿 2 个成品。<br>
+    <b>出什么：</b>例会投影版 Word（第 1 页汇总排名、每人 1 页明细与行政/主管评价，督导报告自动附后）+ Excel 存档（两期得分÷2 自动出本月累计）。只拖督导时出 1 份督导 Word。<br>
+    <b>注意：</b>浏览器提示「允许下载多个文件」点允许；机台人数需手工填，其余自动。
   </div>
 </div>
 
@@ -89,14 +75,44 @@ var REPORT_TPL_B64 = "UEsDBBQAAAAIAOSJnl0AAAAAAgAAAAAAAAAFAAAAd29yZC8DAFBLAwQUAA
 var PERSONS = ["瞿计永","文旭旭","程子勇","赵保慧","陈廷涛"];
 var records = [];       // {name,file,data} 部门工作总结（5 人个人表）
 var supervision = null; // {file,data} 生产工作督导报告
-var baseBuf = null;     // 可选底板
-var baseLabel = "内置定稿版";
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function toast(el,txt,cls){ el.textContent = txt; el.className = "msgline" + (cls ? " "+cls : ""); }
 
 /* ---------- JSON 解析 ---------- */
+function collectDirEntry(entry, out){
+  return new Promise(function(res){
+    if(entry.isFile){ entry.file(function(f){ out.push(f); res(); }, function(){ res(); }); }
+    else if(entry.isDirectory){
+      var rd = entry.createReader();
+      var scan = function(){
+        rd.readEntries(function(es){
+          if(!es.length){ res(); return; }
+          Promise.all(es.map(function(e){ return collectDirEntry(e, out); })).then(scan);
+        }, function(){ res(); });
+      };
+      scan();
+    } else res();
+  });
+}
+function readDrop(dataTransfer){
+  var items = dataTransfer && dataTransfer.items;
+  var entries = [];
+  if(items && items.length){
+    for(var i=0;i<items.length;i++){
+      var it = items[i];
+      if(it.webkitGetAsEntry){ var e = it.webkitGetAsEntry(); if(e) entries.push(e); }
+    }
+  }
+  if(entries.length){
+    var out = [];
+    Promise.all(entries.map(function(e){ return collectDirEntry(e, out); }))
+      .then(function(){ readJSONFiles(out); });
+  } else {
+    readJSONFiles(dataTransfer && dataTransfer.files);
+  }
+}
 function readJSONFiles(fileList){
   var fs = Array.prototype.slice.call(fileList || []);
   var jobs = fs.map(function(f){
@@ -885,13 +901,9 @@ async function doImport(){
     }
     if(!label) label = stamp;
     if(records.length){
-    var buf;
-    if(baseBuf) buf = baseBuf;
-    else {
-      var bin = atob(TEMPLATE_B64), n = bin.length, u8 = new Uint8Array(n);
-      for(var i=0;i<n;i++) u8[i] = bin.charCodeAt(i);
-      buf = u8.buffer;
-    }
+    var bin = atob(TEMPLATE_B64), n = bin.length, u8 = new Uint8Array(n);
+    for(var i=0;i<n;i++) u8[i] = bin.charCodeAt(i);
+    var buf = u8.buffer;
     var files = await unzip(buf);
     var smap = sheetPathMap(files);
     var log = [];
@@ -992,17 +1004,9 @@ $("drop").addEventListener("dragover", function(e){ e.preventDefault(); this.cla
 $("drop").addEventListener("dragleave", function(){ this.classList.remove("over"); });
 $("drop").addEventListener("drop", function(e){
   e.preventDefault(); this.classList.remove("over");
-  var fs = e.dataTransfer.files;
-  readJSONFiles(fs);
+  readDrop(e.dataTransfer);
 });
 $("btnGo").addEventListener("click", doImport);
-$("baseIn").addEventListener("change", function(){
-  var f = this.files && this.files[0];
-  if(!f){ baseBuf = null; $("baseName").textContent = "默认使用内置定稿版"; return; }
-  var fr = new FileReader();
-  fr.onload = function(){ baseBuf = fr.result; baseLabel = f.name; $("baseName").textContent = "已选：" + f.name; };
-  fr.readAsArrayBuffer(f);
-});
 render([]);
 </script>
 </body>
