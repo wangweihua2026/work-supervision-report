@@ -76,7 +76,7 @@ details.setting[open] summary:after{content:"▴"}
 .notice{font-size:12px;color:var(--warn);background:var(--warn-bg);border:1px solid #ffe0a3;border-radius:10px;padding:9px 11px;margin:12px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:9px 12px;z-index:99;box-shadow:0 -2px 12px rgba(20,40,80,.08)}
 .bar-in{max-width:616px;margin:0 auto;display:flex;gap:8px}
-.btn{border:0;border-radius:11px;padding:12px 10px;font-size:15px;font-weight:700;min-height:46px;cursor:pointer;flex:1;background:#e9eef7;color:var(--ink)}
+.btn{border:0;border-radius:11px;padding:12px 10px;font-size:15px;font-weight:700;white-space:nowrap;min-height:46px;cursor:pointer;flex:1;background:#e9eef7;color:var(--ink)}
 .btn.main{background:var(--brand);color:#fff;flex:1.5}
 .btn:active{opacity:.82}
 .btn.sm{flex:0 0 auto;padding:0 12px;font-size:13px;background:#f1f5f9;color:var(--muted)}
@@ -93,8 +93,8 @@ details.setting[open] summary:after{content:"▴"}
 .auditstate.ok{background:#14532d;border-color:#22c55e}
 .auditstate.back{background:#7f1d1d;border-color:#f87171}
 .auditstate.need{background:#78350f;border-color:#fbbf24}
-@media (max-width:420px){.bar-in{gap:4px}.btn{font-size:12px;padding:11px 4px}.btn.main{font-size:13px}}
-@media (max-width:360px){.setgrid{grid-template-columns:1fr}.hero h1{font-size:17px}.bar-in{gap:5px}.btn{font-size:13px;padding:10px 6px}}
+@media (max-width:420px){.bar-in{gap:4px}.btn{font-size:12px;padding:11px 4px;white-space:nowrap}.btn.main{flex:1.8;font-size:13px}}
+@media (max-width:360px){.setgrid{grid-template-columns:1fr}.hero h1{font-size:17px}.bar-in{gap:4px}.btn{font-size:12px;padding:11px 4px;white-space:nowrap}.btn.main{flex:1.8;font-size:13px}}
 
 .adminlock{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:9px 11px;font-size:12px;color:#7c2d12}
 .adminlock input[type=password]{flex:1;min-width:120px;padding:7px 9px;border:1px solid #fdba74;border-radius:7px;font-size:13px;background:#fff}
@@ -213,14 +213,14 @@ details.setting[open] summary:after{content:"▴"}
     </div>
   </div>
 
-  <div class="notice">微信转发使用：点开本页逐项填写 → 点「复制上报内容」粘贴到微信，或点「导出文字版」直接转发 .txt 文件（.json 仅供电脑导入，微信里不要选浏览器打开）。草稿自动存在本手机浏览器里，换手机或清理微信缓存会丢失，填完请及时上报。<br><button class="linkbtn" id="btnViewText" type="button">查看上报文字（可长按全选复制）</button></div>
+  <div class="notice">微信转发使用：点开本页逐项填写 → 点「复制上报内容」粘贴到微信，或点「文字版」直接转发 .txt 文件（.json 仅供电脑导入，微信里不要选浏览器打开）。草稿自动存在本手机浏览器里，换手机或清理微信缓存会丢失，填完请及时上报。<br><button class="linkbtn" id="btnViewText" type="button">查看上报文字（可长按全选复制）</button></div>
 </div>
 
 <div class="bar"><div class="bar-in">
   <button class="btn sm" id="btnClear" type="button">清空</button>
-  <button class="btn" id="btnSave" type="button">保存草稿</button>
+  <button class="btn" id="btnSave" type="button">保存</button>
   <button class="btn main" id="btnCopy" type="button">复制上报内容</button>
-  <button class="btn" id="btnExportTxt" type="button">导出文字版</button>
+  <button class="btn" id="btnExportTxt" type="button">文字版</button>
   <button class="btn" id="btnExport" type="button">导出JSON</button>
 </div></div>
 <div class="toast" id="toast"></div>
