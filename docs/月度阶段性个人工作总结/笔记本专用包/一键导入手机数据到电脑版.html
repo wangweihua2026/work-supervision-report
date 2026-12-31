@@ -20,7 +20,11 @@ body{margin:0;background:#eef2f7;color:#1f2d40;font:15px/1.55 -apple-system,Blin
 .drop.over{background:#e8f1ff;border-color:#1d4ed8}
 .drop b{display:block;font-size:15px;color:#1d4ed8;margin-bottom:4px}
 .drop span{font-size:12.5px;color:#64748b}
-.drop input{display:none}
+.drop input,.pickrow input{display:none}
+body.dragging{outline:4px dashed #1d4ed8;outline-offset:-8px}
+.pickrow{display:flex;gap:8px;margin-top:10px}
+.pickbtn{flex:1;display:block;text-align:center;border:1.5px solid #93b4f5;border-radius:10px;background:#fff;color:#1d4ed8;font-size:13px;font-weight:600;padding:10px 8px;cursor:pointer}
+.pickbtn:hover{background:#eff6ff}
 .tblbox{overflow-x:auto;margin-top:10px}
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
 th,td{border:1px solid #e3e9f2;padding:7px 8px;text-align:left;white-space:nowrap}
@@ -48,10 +52,14 @@ td.msg{white-space:normal;color:#64748b}
   <div class="card">
     <div class="step"><div class="num">1</div><div><div class="t">把手机导出的 .json 全拖进来（或个人 + 督导一起选）</div><div class="d">只认 .json；其他文件自动跳过。同一人重复拖入以最后一次为准。</div></div></div>
     <label class="drop" id="drop">
-      <b>点此选择 .json，或把 .json / 整个文件夹拖到这里</b>
+      <b>把 .json / 整个文件夹拖到页面任意位置，或点这里多选 .json</b>
       <span>一个框搞定，不用再选底板、不用分个人和督导</span>
       <input type="file" id="fileIn" accept=".json,application/json" multiple>
     </label>
+    <div class="pickrow">
+      <label class="pickbtn" for="dirIn">选择存放 .json 的整个文件夹（免拖拽）<input type="file" id="dirIn" webkitdirectory directory multiple></label>
+    </div>
+    <div class="msgline" id="dropHint">拖不进去？先把微信里的 .json 保存到桌面同一个文件夹，再点上面「选择整个文件夹」。</div>
   </div>
 
   <div class="card">
@@ -63,7 +71,8 @@ td.msg{white-space:normal;color:#64748b}
   </div>
 
   <div class="card tip">
-    <b>怎么用：</b>手机填完点「导出数据」得 .json → 微信发给审核人 → 全拖进上面的框 → 点按钮，直接拿 2 个成品。<br>
+    <b>怎么用：</b>手机填完点「导出JSON」得 .json → 微信发到电脑并另存到同一个文件夹 → 全拖进本页任意位置，或点「选择整个文件夹」→ 点按钮，直接拿 2 个成品。<br>
+    <b>拖不进怎么办：</b>微信聊天窗口直接拖常读不到文件，先把 .json 保存到桌面同一个文件夹，再拖该文件夹或点「选择整个文件夹」即可（也可用 Edge / Chrome 打开本页面）。<br>
     <b>出什么：</b>例会投影版 Word（第 1 页汇总排名、每人 1 页明细与行政/主管评价，督导报告自动附后）+ Excel 存档（两期得分÷2 自动出本月累计）。只拖督导时出 1 份督导 Word。<br>
     <b>注意：</b>浏览器提示「允许下载多个文件」点允许；机台人数需手工填，其余自动。
   </div>
@@ -140,6 +149,8 @@ function readJSONFiles(fileList){
       records = records.filter(function(x){ return x.name!==nm; });
       records.push({name:nm,file:f.name,data:d});
     });
+    if(!rs.length) toast($("dropHint"), "没有读到 .json 文件：先把微信里的 .json 保存到电脑文件夹，再拖整个文件夹或点「选择整个文件夹」。", "err");
+    else toast($("dropHint"), "已读到 " + rs.length + " 个 .json" + (errs.length ? "，" + errs.length + " 个无法识别" : "，均可识别") + "。", "");
     render(errs);
   });
 }
@@ -1000,10 +1011,31 @@ async function doImport(){
 /* ---------- 事件绑定 ---------- */
 $("drop").addEventListener("click", function(){ $("fileIn").click(); });
 $("fileIn").addEventListener("change", function(){ readJSONFiles(this.files); this.value = ""; });
-$("drop").addEventListener("dragover", function(e){ e.preventDefault(); this.classList.add("over"); });
-$("drop").addEventListener("dragleave", function(){ this.classList.remove("over"); });
-$("drop").addEventListener("drop", function(e){
-  e.preventDefault(); this.classList.remove("over");
+$("dirIn").addEventListener("change", function(){ readJSONFiles(this.files); this.value = ""; });
+var dragDepth = 0;
+function isFileDrag(e){
+  var t = e.dataTransfer && e.dataTransfer.types;
+  return t && Array.prototype.indexOf.call(t, "Files") >= 0;
+}
+function clearDropOver(){ dragDepth = 0; document.body.classList.remove("dragging"); $("drop").classList.remove("over"); }
+document.addEventListener("dragenter", function(e){
+  if(!isFileDrag(e)) return;
+  e.preventDefault(); dragDepth++;
+  document.body.classList.add("dragging"); $("drop").classList.add("over");
+});
+document.addEventListener("dragover", function(e){
+  if(!isFileDrag(e)) return;
+  e.preventDefault();
+  try{ e.dataTransfer.dropEffect = "copy"; }catch(err){}
+  document.body.classList.add("dragging"); $("drop").classList.add("over");
+});
+document.addEventListener("dragleave", function(e){
+  if(!isFileDrag(e)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if(dragDepth === 0) clearDropOver();
+});
+document.addEventListener("drop", function(e){
+  e.preventDefault(); clearDropOver();
   readDrop(e.dataTransfer);
 });
 $("btnGo").addEventListener("click", doImport);
