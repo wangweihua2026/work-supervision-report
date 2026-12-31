@@ -62,7 +62,7 @@ const MONITOR_ITEMS = [
   { name: "员工流失人数(按原值·人)", target: null, dir: "下降为好", w: 8,  rule: "按原值口径：目标值D自动=阶段天数N4×3%人（1-20日=0.6人，21-31日=0.30~0.33人）；本阶段填离职人数，0人达标、≥1人未达标扣固定分值", eFormula: '=IF($N$4="","",$N$4*3%)', dFromPrev: true },
   { name: "品质事故发生频次(0次)",   target: 0,   dir: "零目标",   w: 15, rule: "0次达标；发生事故扣固定分值（O列，留空按J5）", eFormula: null },
   { name: "客户投诉频次(1/次)",      target: 1,   dir: "下降为好", w: 8,  rule: "源表标注「1/次」，暂按≤1次判定，需确认是否为0次", eFormula: null },
-  { name: "现场、辅材、值班管控率(1)", target: 1,  dir: "上升为好", w: 6,  rule: "现场、辅材、值班管控达标项/应管控项", eFormula: null },
+  { name: "现场辅材及值班异常督导频率",       target: 1,  dir: "下降为好", w: 6,  rule: "每月只允许上级督导 1 次（硬性，与阶段天数无关），超过 1 次扣分", eFormula: null },
 ];
 
 const PERSONS = [
