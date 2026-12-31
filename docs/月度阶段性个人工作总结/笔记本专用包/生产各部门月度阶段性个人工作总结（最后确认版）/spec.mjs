@@ -49,7 +49,7 @@ const LEADER_ITEMS = [
   { name: "部门月度个人工作综合评价", target: 1,  dir: "上升为好", w: 8,  rule: "主管每月一次对部门负责人进行月度综合评价；达标为1、未达标按实际评价比率(0~1)填写", eFormula: null },
   { name: "现场工作异常督导次数(阶段天数×30%)", target: null, dir: "上升为好", w: 15, rule: "按原值口径：目标值D自动=阶段天数N4×30%次（1-20日=6次，21-31日=3~3.3次）；本阶段填督导次数，≥目标达标，未达标扣固定分值", eFormula: '=IF($N$4="","",$N$4*30%)', dFromPrev: true },
   { name: "学习与工作总结达成率(1)", target: 1,  dir: "上升为好", w: 8,  rule: "按计划完成学习与总结的项数/应完成项数", eFormula: null },
-  { name: "工作总结及考核数据收集(1)", target: 1, dir: "上升为好", w: 6,  rule: "按时、完整上报总结及考核数据", eFormula: null },
+  { name: "现场辅材及值班异常督导频率",       target: 1,  dir: "下降为好", w: 6,  rule: "每月只允许上级督导 1 次（硬性，与阶段天数无关），超过 1 次扣分", eFormula: null },
 ];
 
 const MONITOR_ITEMS = [
