@@ -566,6 +566,7 @@ function periodLabel(cycle, refDate){
 /* ---------- 月度例会汇报版：A4 横屏大字投影版 Word（每页信息少、字号大、去签字栏） ---------- */
 var PJ_W = 16838, PJ_H = 11906, PJ_MARG = 567;
 var IMPORT_CONSOLE_URI = "file:///C:/Users/Administrator/Desktop/WOrkBUddy文件夹/生产各部门月度阶段性个人工作总结（最后确认版）/一键导入手机数据到电脑版.html";
+var EXCEL_BASE_URI = "file:///C:/Users/Administrator/Desktop/生产各部门月度阶段性个人工作总结（最后确认版）/生产各部门月度阶段性个人工作总结（定稿版）.xlsx";
 function pFontXml(){ return '<w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="Microsoft YaHei" w:cs="Microsoft YaHei"/>'; }
 function pJNorm(v){ return String(v == null ? "" : v).replace(/\s*\n\s*/g, " ").trim(); }
 function pRun(t, sz, o){
@@ -774,7 +775,7 @@ async function buildReportDocx(ordered, stats, sup, monthly){
   B.push(pGap(100));
   B.push(pTable([btnW, btnW], [{h:620, cells:[
     pTc(btnW, pPara([pHyper("rId2", "▶ 打开导入台（拖入手机 JSON 一键生成 Word + Excel）", 26, {color:"FFFFFF", tip:"打开一键导入手机数据到电脑版.html"})], {jc:"center", line:260}), {fill:"1F4E79"}),
-    pTc(btnW, pPara([pHyper("rId3", "▶ 打开 Excel 底表（定稿版）", 26, {color:"FFFFFF", tip:"打开同目录的定稿版 Excel 底表"})], {jc:"center", line:260}), {fill:"1F3864"})
+    pTc(btnW, pPara([pHyper("rId3", "▶ 打开 Excel 底表（定稿版）", 26, {color:"FFFFFF", tip:"打开定稿版 Excel 底表"})], {jc:"center", line:260}), {fill:"1F3864"})
   ]}], "kpi"));
 
   /* ===== 第 2 页起：每人 1 页投影页（指标表 + 大号得分条 + 异常/改善/问题/计划/自评/评价） ===== */
@@ -884,7 +885,7 @@ async function buildReportDocx(ordered, stats, sup, monthly){
   var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + B.join("") + sect + '</w:body></w:document>';
   var docRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + IMPORT_CONSOLE_URI + '" TargetMode="External"/>'
-    + '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="生产各部门月度阶段性个人工作总结（定稿版）.xlsx" TargetMode="External"/>'
+    + '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + EXCEL_BASE_URI + '" TargetMode="External"/>'
     + '</Relationships>';
   return pPackDocx(doc, docRels);
 }
